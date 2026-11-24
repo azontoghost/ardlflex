@@ -1,0 +1,21 @@
+{
+  "name": "ardlflex — Unified Time-Series, Panel & Spatial ARDL for Stata",
+  "short_name": "ardlflex",
+  "description": "Flexible Unified Time-Series, Panel, Nonlinear, and Spatial ARDL Package for Stata by Samuel Asumadu Sarkodie, Ph.D., Ph.D.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f2544",
+  "theme_color": "#0f2544",
+  "icons": [
+    {
+      "src": "/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
