@@ -1,0 +1,3 @@
+v 3
+d ardlflex: Flexible Unified Time-Series & Panel ARDL Package
+p ardlflex Unified TS/Panel ARDL with Lag Shrinkage, Breaks, Gaps, Forecasting & Counterfactuals

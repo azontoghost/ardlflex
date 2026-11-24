@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ardlflex — Next-Generation Time-Series, Panel &amp; Spatial ARDL for Stata</title>
+  <meta name="description" content="ardlflex is a unified Stata 16+ / Mata package for Time-Series, Panel (DFE/PMG/CS-ARDL), Spatial (SDM/SAR/SLX), Quantile-Decomposed Nonlinear ARDL, Post-Lasso IV, Conformal Forecasting, Counterfactuals, Rebound, Spillover, and Displacement Analysis." />
+  <style>
+    :root {
+      --navy: #0f2544;
+      --navy-2: #1b365d;
+      --teal: #0f766e;
+      --crim: #b42318;
+      --amber: #d97706;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --code-bg: #0b1220;
+      --code-fg: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.6; }
+    a { color: var(--navy-2); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Nav */
+    nav { position: sticky; top: 0; z-index: 50; background: rgba(15, 37, 68, 0.96); backdrop-filter: blur(8px); color: #fff; border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .nav-inner { max-width: 1180px; margin: 0 auto; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; color: #fff; display: flex; align-items: center; gap: 8px; }
+    .brand span { background: var(--teal); font-size: 0.72rem; padding: 2px 8px; border-radius: 99px; font-weight: 700; }
+    .nav-links { display: flex; gap: 20px; font-size: 0.92rem; }
+    .nav-links a { color: #cbd5e1; font-weight: 500; }
+    .nav-links a:hover { color: #fff; text-decoration: none; }
+
+    /* Hero */
+    header.hero { background: linear-gradient(135deg, #0b1a33 0%, #16335b 55%, #0f4c5c 100%); color: #fff; padding: 72px 22px 64px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 36px; align-items: center; }
+    @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+    .pill { display: inline-block; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22); color: #e2e8f0; padding: 4px 12px; border-radius: 99px; font-size: 0.8rem; font-weight: 600; margin-bottom: 14px; }
+    .hero h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.12; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 16px; }
+    .hero p.lead { color: #cbd5e1; font-size: 1.08rem; max-width: 620px; margin-bottom: 24px; }
+    .install-box { background: var(--code-bg); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 16px 18px; }
+    .install-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 0.78rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.06em; }
+    .btn-copy { background: var(--teal); color: #fff; border: none; border-radius: 7px; padding: 6px 12px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: 0.15s; }
+    .btn-copy:hover { background: #0d9488; }
+    pre.code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.86rem; color: var(--code-fg); overflow-x: auto; white-space: pre-wrap; word-break: break-word; line-height: 1.5; }
+    .hero-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .stat-card { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); border-radius: 12px; padding: 18px; }
+    .stat-card .num { font-size: 1.8rem; font-weight: 800; color: #fff; }
+    .stat-card .lbl { font-size: 0.82rem; color: #cbd5e1; margin-top: 2px; }
+
+    /* Sections */
+    section { padding: 60px 22px; }
+    section.alt { background: #fff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .sec-title { font-size: 1.75rem; font-weight: 800; color: var(--navy); letter-spacing: -0.02em; margin-bottom: 8px; }
+    .sec-sub { color: var(--muted); font-size: 0.98rem; margin-bottom: 28px; max-width: 760px; }
+
+    /* Feature Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    @media (max-width: 900px) { .grid-3 { grid-template-columns: 1fr; } }
+    .fcard { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; transition: box-shadow 0.15s; }
+    .fcard:hover { box-shadow: 0 8px 24px rgba(15, 37, 68, 0.08); }
+    .fcard h3 { font-size: 1.05rem; color: var(--navy); margin-bottom: 6px; }
+    .fcard p { font-size: 0.9rem; color: var(--muted); }
+    .tag { display: inline-block; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #e0f2fe; color: #0369a1; margin-bottom: 8px; }
+
+    /* Interactive Command Builder */
+    .builder-wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    @media (max-width: 900px) { .builder-wrap { grid-template-columns: 1fr; } }
+    .b-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 600px) { .b-controls { grid-template-columns: 1fr; } }
+    .field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+    .field select, .field input[type="text"] { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.88rem; background: #fff; }
+    .checks { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding-top: 6px; }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--ink); cursor: pointer; background: #f1f5f9; padding: 6px 10px; border-radius: 8px; }
+    .b-out { background: var(--code-bg); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+
+    /* Gallery */
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+    @media (max-width: 850px) { .gallery-grid { grid-template-columns: 1fr; } }
+    .gcard { background: #fff; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .gcard img { width: 100%; height: auto; display: block; border-bottom: 1px solid var(--border); background: #fff; }
+    .gcard-body { padding: 14px 16px; }
+    .gcard-body h4 { font-size: 0.98rem; color: var(--navy); margin-bottom: 4px; }
+    .gcard-body code { display: block; font-size: 0.78rem; color: var(--teal); background: #f0fdfa; padding: 6px 8px; border-radius: 6px; margin-top: 6px; overflow-x: auto; }
+
+    /* Case Studies Tabs */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab-btn { border: 1px solid var(--border); background: #fff; color: var(--navy); padding: 8px 14px; border-radius: 8px; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .tab-panel { display: none; background: var(--code-bg); border-radius: 12px; padding: 20px; color: var(--code-fg); }
+    .tab-panel.active { display: block; }
+
+    /* Citation & Footer */
+    .cite-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 850px) { .cite-grid { grid-template-columns: 1fr; } }
+    .cite-box { background: var(--code-bg); border-radius: 12px; padding: 18px; color: var(--code-fg); }
+    footer { background: var(--navy); color: #cbd5e1; padding: 32px 22px; font-size: 0.88rem; }
+    footer .foot-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand">ardlflex <span>v1.0.0</span></div>
+    <div class="nav-links">
+      <a href="#features">Features</a>
+      <a href="#builder">Command Builder</a>
+      <a href="#gallery">Stata 17 Gallery</a>
+      <a href="#cases">Case Studies</a>
+      <a href="#cite">Citation</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="container hero-grid">
+    <div>
+      <div class="pill">Stata 16+ / Compiled Mata Engine &bull; Direct Vercel Package Host</div>
+      <h1>Unified Time-Series, Panel &amp; Spatial ARDL for Modern Econometrics</h1>
+      <p class="lead">
+        Estimate regularized, break- and gap-aware, quantile-decomposed nonlinear, instrumental-variable, and dynamic spatial panel ARDL models — with conformal forecasting, policy counterfactuals, rebound/spillover/displacement engines, and journal-ready graphics.
+      </p>
+      <div class="install-box">
+        <div class="install-top">
+          <span>Install directly inside Stata</span>
+          <button class="btn-copy" onclick="copyText('install-cmd', this)">Copy Install Command</button>
+        </div>
+        <pre class="code" id="install-cmd">net install ardlflex, from("https://ardlflex.vercel.app") replace
+mata: mata mlib index
+ardlflex_demo</pre>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card"><div class="num">40</div><div class="lbl">Compiled Mata Functions (<code>lardlflex.mlib</code>)</div></div>
+      <div class="stat-card"><div class="num">11</div><div class="lbl">Publication-Ready Figure Types + 5 Journal Themes</div></div>
+      <div class="stat-card"><div class="num">10/10</div><div class="lbl">Automated Stata 17 MP Unit Test Suites Passing</div></div>
+      <div class="stat-card"><div class="num">4</div><div class="lbl">Table Export Formats (LaTeX, Word RTF, MD, CSV)</div></div>
+    </div>
+  </div>
+</header>
+
+<section id="features">
+  <div class="container">
+    <h2 class="sec-title">What Makes <code>ardlflex</code> One-of-a-Kind</h2>
+    <p class="sec-sub">Built from the ground up in strict Mata to solve real-world econometric bottlenecks that conventional ARDL packages leave to manual workarounds.</p>
+    <div class="grid-3">
+      <div class="fcard"><span class="tag">Regularization</span><h3>Lag-Elasticity Shrinkage</h3><p>Coordinate-descent Elastic Net with lag-decay adaptive weighting and EBIC auto-tuning (<code>autopen</code>) prevents lag overfitting while preserving unbiased long-run multipliers.</p></div>
+      <div class="fcard"><span class="tag">Nonlinearity</span><h3>Quantile Partial Sums &amp; Symmetry</h3><p>Decompose regressors into quartiles, quintiles, deciles, or custom cutpoints (<code>qdecomp()</code>), with individual AIC/BIC lags and joint/pairwise LR &amp; SR symmetry tests + ratios.</p></div>
+      <div class="fcard"><span class="tag">Panel &amp; Spatial</span><h3>DFE, PMG, CS-ARDL &amp; Spatial SDM</h3><p>Unified <code>xtset</code> engine supporting Dynamic Fixed Effects, Pooled Mean Group, Cross-Sectional Averages, and Spatial SLX/SAR/SDM with automatic Kelejian–Prucha IVs.</p></div>
+      <div class="fcard"><span class="tag">Endogeneity</span><h3>Panel IV &amp; Post-Lasso First Stage</h3><p>Seamless external (<code>iv()</code>) and gap-safe internal lagged instruments (<code>ivlags()</code>) with Post-Lasso instrument selection (<code>ivmethod(lasso)</code>), First-Stage F, Wu–Hausman, and Hansen J.</p></div>
+      <div class="fcard"><span class="tag">Forecasting &amp; CF</span><h3>Conformal Fan-Charts &amp; Counterfactuals</h3><p>Dynamic multi-step forecasts (<code>hold</code>, <code>drift</code>, <code>ar</code>, <code>frame()</code>) with analytic, bootstrap, or distribution-free conformal intervals, plus <code>nobreak</code> &amp; policy-shock counterfactuals.</p></div>
+      <div class="fcard"><span class="tag">Policy Analytics</span><h3>Rebound, Spillover &amp; Displacement</h3><p>Dedicated structural modules for Jevons/rebound elasticity (<code>ardlflex_rebound</code>), direct vs. indirect spillovers (<code>ardlflex_spillover</code>), and replacement MDR (<code>ardlflex_displace</code>).</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="builder" class="alt">
+  <div class="container">
+    <h2 class="sec-title">Interactive Stata Command Builder</h2>
+    <p class="sec-sub">Configure your econometric specification below to generate ready-to-run <code>ardlflex</code> estimation, diagnostics, forecasting, and publication export code.</p>
+    <div class="builder-wrap">
+      <div class="b-controls">
+        <div class="field">
+          <label for="b-data">Data Structure</label>
+          <select id="b-data" onchange="buildCmd()">
+            <option value="ts">Time Series (tsset date)</option>
+            <option value="panel">Panel Data (xtset id period)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-est">Panel Estimator</label>
+          <select id="b-est" onchange="buildCmd()">
+            <option value="dfe">Dynamic Fixed Effects (dfe)</option>
+            <option value="pmg">Pooled Mean Group (pmg)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-nonlin">Nonlinear / Quantile Mode</label>
+          <select id="b-nonlin" onchange="buildCmd()">
+            <option value="none">Linear ARDL</option>
+            <option value="asym">2-Regime Asymmetric (x1+, x1-)</option>
+            <option value="q4">Quartile Decomposition (nq=4)</option>
+            <option value="q5">Quintile Decomposition (nq=5)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-lags">Lag Strategy</label>
+          <select id="b-lags" onchange="buildCmd()">
+            <option value="manual">Manual lags(2) alags(1 2)</option>
+            <option value="bic">Auto Individual BIC (lagselect(bic))</option>
+            <option value="aic">Auto Individual AIC (lagselect(aic))</option>
+            <option value="mma">AICc Model Averaging (aicavg)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-spatial">Spatial Panel Component</label>
+          <select id="b-spatial" onchange="buildCmd()">
+            <option value="none">None</option>
+            <option value="sdm">Spatial Durbin (sdm + KP-IVs)</option>
+            <option value="sar">Spatial AR (sar + KP-IVs)</option>
+            <option value="slx">Spatial Lag of X (slx)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-ci">Forecast CI Method</label>
+          <select id="b-ci" onchange="buildCmd()">
+            <option value="conformal">Conformal (distribution-free)</option>
+            <option value="bootstrap">Residual Bootstrap</option>
+            <option value="analytic">Analytic MA(&infin;)</option>
+          </select>
+        </div>
+        <div class="checks">
+          <label><input type="checkbox" id="c-pen" onchange="buildCmd()"> Auto EBIC Shrinkage</label>
+          <label><input type="checkbox" id="c-brk" onchange="buildCmd()" checked> Auto Break Scan</label>
+          <label><input type="checkbox" id="c-iv" onchange="buildCmd()"> Post-Lasso Panel IV</label>
+          <label><input type="checkbox" id="c-csa" onchange="buildCmd()"> CS-ARDL (csa)</label>
+          <label><input type="checkbox" id="c-comb" onchange="buildCmd()" checked> Combined LR/SR</label>
+          <label><input type="checkbox" id="c-tvp" onchange="buildCmd()"> Kernel TVP-ARDL</label>
+        </div>
+      </div>
+      <div class="b-out">
+        <div>
+          <div class="install-top">
+            <span>Generated Stata Workflow</span>
+            <button class="btn-copy" onclick="copyText('builder-code', this)">Copy Code</button>
+          </div>
+          <pre class="code" id="builder-code"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="gallery">
+  <div class="container">
+    <h2 class="sec-title">Publication-Quality Graphics Gallery (Rendered in Stata 17 MP)</h2>
+    <p class="sec-sub">Every figure below was generated directly by <code>ardlflex_plot</code> using built-in journal themes (<code>aer</code>, <code>nature</code>, <code>econometrica</code>, <code>bw</code>) and exported at 1800px.</p>
+    <div class="gallery-grid">
+      <div class="gcard">
+        <img src="assets/gallery/fig_fanchart.png" alt="Conformal Fan-Chart Forecast" loading="lazy" />
+        <div class="gcard-body">
+          <h4>1. Distribution-Free Conformal Fan-Chart Forecast</h4>
+          <code>ardlflex_plot, type(fcast) steps(8) exog(drift) ci_method(conformal) style(aer)</code>
+        </div>
+      </div>
+      <div class="gcard">
+        <img src="assets/gallery/fig_counterfactual.png" alt="Historical No-Break Counterfactual" loading="lazy" />
+        <div class="gcard-body">
+          <h4>2. Two-Panel Historical No-Break Counterfactual</h4>
+          <code>ardlflex_plot, type(cf) nobreak horizon(10) reps(300) style(aer)</code>
+        </div>
+      </div>
+      <div class="gcard">
+        <img src="assets/gallery/fig_regimes.png" alt="Quartile-Decomposed Nonlinear Regimes" loading="lazy" />
+        <div class="gcard-body">
+          <h4>3. Quartile-Decomposed Nonlinear Pass-Through &amp; LR Profile</h4>
+          <code>ardlflex_plot, type(regimes) var(clean_en) horizon(12) style(aer)</code>
+        </div>
+      </div>
+      <div class="gcard">
+        <img src="assets/gallery/fig_rebound.png" alt="Energy Efficiency Rebound Effect" loading="lazy" />
+        <div class="gcard-body">
+          <h4>4. Dynamic Energy Efficiency Rebound &amp; Jevons Threshold</h4>
+          <code>ardlflex_plot, type(rebound) var(efficiency) bench(1.0) style(nature)</code>
+        </div>
+      </div>
+      <div class="gcard">
+        <img src="assets/gallery/fig_displace.png" alt="Clean vs Fossil Displacement Ratio" loading="lazy" />
+        <div class="gcard-body">
+          <h4>5. Clean-to-Fossil Marginal Displacement Ratio (MDR)</h4>
+          <code>ardlflex_plot, type(displace) new(clean_en) old(fossil_en) style(nature)</code>
+        </div>
+      </div>
+      <div class="gcard">
+        <img src="assets/gallery/fig_spatial_spillover.png" alt="Spatial Durbin Direct vs Indirect Spillovers" loading="lazy" />
+        <div class="gcard-body">
+          <h4>6. Spatial Durbin Panel ARDL: Direct vs. Indirect Spillovers</h4>
+          <code>ardlflex_plot, type(spillover) var(x1) horizon(10) style(aer)</code>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases" class="alt">
+  <div class="container">
+    <h2 class="sec-title">5-Minute Applied Case Studies</h2>
+    <p class="sec-sub">Copy-paste workflows for high-impact empirical research in energy, macroeconomics, and regional economics.</p>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('t1', this)">1. Energy Rebound &amp; Jevons</button>
+      <button class="tab-btn" onclick="showTab('t2', this)">2. Clean vs. Fossil Displacement</button>
+      <button class="tab-btn" onclick="showTab('t3', this)">3. Spatial Durbin Carbon Spillovers</button>
+      <button class="tab-btn" onclick="showTab('t4', this)">4. Multi-Model Journal Export</button>
+    </div>
+    <div id="t1" class="tab-panel active"><pre class="code">* Energy efficiency rebound &amp; Jevons Paradox classification
+tsset date
+ardlflex_uroot energy_use efficiency gdp, lags(2)
+ardlflex energy_use efficiency gdp, lags(1) alags(1) breaks(auto) vce(hac nw 4)
+estat bounds, reps(500)
+ardlflex_rebound, var(efficiency) bench(1.0) horizon(12) reps(500)
+ardlflex_plot, type(rebound) var(efficiency) bench(1.0) style(nature) export("rebound.pdf, replace")</pre></div>
+    <div id="t2" class="tab-panel"><pre class="code">* Clean energy displacing fossil fuel + quartile nonlinear symmetry
+tsset date
+ardlflex co2 clean_en fossil_en, qdecomp(clean_en) nq(4) lagselect(bic) maxlags(3)
+estat asymmetry
+ardlflex_displace, new(_ardl_clean_en_q4) old(fossil_en) horizon(12) reps(500)
+ardlflex_plot, type(regimes) var(clean_en) horizon(12) style(aer) export("regimes.pdf, replace")</pre></div>
+    <div id="t3" class="tab-panel"><pre class="code">* Dynamic Spatial Durbin Panel ARDL with automatic Kelejian-Prucha IVs
+xtset region year
+ardlflex co2 gdp renewables, lags(1) alags(1) dfe wmat(W_contiguity) spatial(sdm) vce(cluster region)
+estat moran
+estat cd
+ardlflex_spillover, var(renewables) horizon(10) reps(400)
+ardlflex_plot, type(spillover) var(renewables) style(aer) export("spatial_spillover.pdf, replace")</pre></div>
+    <div id="t4" class="tab-panel"><pre class="code">* Side-by-side multi-model publication table + HTML Executive Report
+xtset id period
+ardlflex y x1 x2, lags(1) alags(1) dfe vce(cluster id)
+estimates store M1_DFE
+ardlflex y x1 x2, lags(1) alags(1) pmg
+estimates store M2_PMG
+ardlflex y x1 x2, lags(1) alags(1) dfe endog(x1) iv(z1 z2) ivmethod(lasso) vce(cluster id)
+estimates store M3_IV
+ardlflex_export M1_DFE M2_PMG M3_IV using "Table1_Comparison.tex", title("Panel ARDL Estimates") replace
+ardlflex_report using "Executive_Report.html", replace</pre></div>
+  </div>
+</section>
+
+<section id="cite">
+  <div class="container">
+    <h2 class="sec-title">Author &amp; Citation</h2>
+    <p class="sec-sub">Developed by <strong>Samuel Asumadu Sarkodie, Ph.D., Ph.D.</strong> (Independent Researcher &bull; <a href="mailto:asumadusarkodiesamuel@yahoo.com">asumadusarkodiesamuel@yahoo.com</a>).</p>
+    <div class="cite-grid">
+      <div class="cite-box">
+        <div class="install-top"><span>BibTeX</span><button class="btn-copy" onclick="copyText('bib-txt', this)">Copy BibTeX</button></div>
+        <pre class="code" id="bib-txt">@software{sarkodie2026ardlflex,
+  author  = {Sarkodie, Samuel Asumadu},
+  title   = {ardlflex: Flexible Unified Time-Series, Panel, Nonlinear, and Spatial ARDL Package for Stata},
+  version = {1.0.0},
+  year    = {2026},
+  url     = {https://ardlflex.vercel.app}
+}</pre>
+      </div>
+      <div class="cite-box">
+        <div class="install-top"><span>APA 7th Edition</span><button class="btn-copy" onclick="copyText('apa-txt', this)">Copy APA</button></div>
+        <pre class="code" id="apa-txt">Sarkodie, S. A. (2026). ardlflex: Flexible Unified Time-Series, Panel, Nonlinear, and Spatial ARDL Package for Stata (Version 1.0.0) [Computer software]. https://ardlflex.vercel.app</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <div>&copy; 2026 Samuel Asumadu Sarkodie, Ph.D., Ph.D. &mdash; <code>ardlflex</code> for Stata 16+</div>
+    <div>Direct Stata install: <code>net install ardlflex, from("https://ardlflex.vercel.app") replace</code></div>
+  </div>
+</footer>
+
+<script>
+function copyText(id, btn) {
+  const txt = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(txt).then(() => {
+    const old = btn.innerText;
+    btn.innerText = "Copied!";
+    setTimeout(() => btn.innerText = old, 1600);
+  });
+}
+
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function buildCmd() {
+  const data = document.getElementById('b-data').value;
+  const est = document.getElementById('b-est').value;
+  const nonlin = document.getElementById('b-nonlin').value;
+  const lags = document.getElementById('b-lags').value;
+  const spat = document.getElementById('b-spatial').value;
+  const ci = document.getElementById('b-ci').value;
+  const pen = document.getElementById('c-pen').checked;
+  const brk = document.getElementById('c-brk').checked;
+  const iv = document.getElementById('c-iv').checked;
+  const csa = document.getElementById('c-csa').checked;
+  const comb = document.getElementById('c-comb').checked;
+  const tvp = document.getElementById('c-tvp').checked;
+
+  let lines = [];
+  lines.push(data === 'ts' ? 'tsset date' : 'xtset id period');
+  lines.push('ardlflex_uroot y x1 x2, lags(2)');
+
+  let opts = [];
+  if (lags === 'manual') opts.push('lags(2) alags(1 2)');
+  else if (lags === 'bic') opts.push('lagselect(bic) maxlags(3)');
+  else if (lags === 'aic') opts.push('lagselect(aic) maxlags(3)');
+  else if (lags === 'mma') opts.push('lags(3) alags(2) aicavg');
+
+  if (data === 'panel') {
+    opts.push(est);
+    if (csa) opts.push('csa');
+    if (spat !== 'none') opts.push(`wmat(W_mat) spatial(${spat})`);
+    if (iv) opts.push('endog(x1) iv(z1 z2 z3 z4) ivmethod(lasso)');
+    opts.push('vce(cluster id)');
+  } else {
+    opts.push('vce(hac nw 4)');
+  }
+
+  if (nonlin === 'asym') opts.push('asymmetric(x1)');
+  else if (nonlin === 'q4') opts.push('qdecomp(x1) nq(4)');
+  else if (nonlin === 'q5') opts.push('qdecomp(x1) nq(5)');
+
+  if (pen) opts.push('autopen alpha(0.5)');
+  if (brk) opts.push('breaks(auto)');
+  if (tvp) opts.push('tvp');
+  if (comb) opts.push('combined');
+
+  lines.push(`ardlflex y x1 x2, ${opts.join(' ')}`);
+  lines.push('estat bounds, reps(300)');
+  lines.push('estat verify');
+  if (nonlin !== 'none') lines.push('estat asymmetry');
+  if (data === 'panel') {
+    lines.push('estat cd');
+    if (spat !== 'none') lines.push('estat moran');
+  }
+  if (comb) lines.push('estat combined x1 x2');
+  lines.push(`ardlflex_fcast, steps(8) exog(drift) ci_method(${ci})`);
+  lines.push(`ardlflex_plot, type(fcast) steps(8) exog(drift) ci_method(${ci}) style(aer)`);
+  lines.push('ardlflex_export using "Table1.tex", replace');
+
+  document.getElementById('builder-code').innerText = lines.join('\n');
+}
+buildCmd();
+</script>
+</body>
+</html>

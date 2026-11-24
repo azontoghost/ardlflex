@@ -1,0 +1,154 @@
+/*
+  ardlflex.dlg -- Native Stata GUI Dialog Box for ardlflex
+  Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
+  Launch in Stata with:  db ardlflex
+*/
+
+VERSION 16.0
+
+INCLUDE _std_large
+DEFINE _dlght 380
+INCLUDE header
+
+HELP hlp1, view("help ardlflex")
+RESET res1
+
+DIALOG main, label("ardlflex -- Flexible Unified Time-Series & Panel ARDL") tabtitle("Model")
+BEGIN
+  TEXT     tx_dv     10  10  180 ., label("Dependent variable:")
+  VARNAME  vn_dv     10  30  180 ., label("Dependent variable") numeric
+
+  TEXT     tx_iv     210 10  280 ., label("Independent variables:")
+  VARLIST  vl_iv     210 30  280 ., label("Independent variables") numeric
+
+  GROUPBOX gb_lags   10  65  480 85, label("Lag Structure & Selection")
+  TEXT     tx_p      20  85  110 ., label("AR lag order (p):")
+  SPINNER  sp_p      135 85  60  ., min(1) max(12) default(1) option(lags)
+
+  TEXT     tx_q      220 85  140 ., label("DL lag(s) (alags):")
+  EDIT     ed_q      365 85  110 ., option(alags) default("1")
+
+  TEXT     tx_ls     20  115 110 ., label("Auto lag select:")
+  COMBOBOX cb_ls     135 115 95  ., dropdownlist contents(ls_list) option(lagselect)
+
+  TEXT     tx_ml     245 115 115 ., label("Max lags (auto):")
+  SPINNER  sp_ml     365 115 60  ., min(1) max(12) default(4) option(maxlags)
+
+  GROUPBOX gb_pen    10  160 480 80, label("Lag-Elasticity Shrinkage (Elastic Net)")
+  TEXT     tx_pen    20  180 120 ., label("Penalty lambda (>=0):")
+  EDIT     ed_pen    145 180 75  ., option(penalize) default("0")
+  TEXT     tx_alp    240 180 100 ., label("Alpha (0..1):")
+  EDIT     ed_alp    345 180 75  ., option(alpha) default("0.5")
+  CHECKBOX ck_apen   20  210 210 ., label("Auto-tune lambda via EBIC (autopen)") option(autopen)
+  CHECKBOX ck_comb   240 210 230 ., label("Display Combined LR & SR effects") option(combined)
+
+  GROUPBOX gb_brk    10  250 480 110, label("Structural Breaks, Gaps & Nonlinearity")
+  TEXT     tx_brk    20  270 125 ., label("Breaks (date or auto):")
+  EDIT     ed_brk    150 270 120 ., option(breaks)
+  TEXT     tx_gap    285 270 80  ., label("Gap mode:")
+  COMBOBOX cb_gap    370 270 105 ., dropdownlist contents(gap_list) option(gapmode)
+
+  TEXT     tx_qd     20  300 125 ., label("Quantile decomp:")
+  VARLIST  vl_qd     150 300 175 ., option(qdecomp) numeric
+  TEXT     tx_nq     340 300 55  ., label("Regimes:")
+  SPINNER  sp_nq     400 300 60  ., min(2) max(10) default(4) option(nq)
+
+  CHECKBOX ck_tvp    20  330 220 ., label("Kernel Time-Varying LR (tvp)") option(tvp)
+  CHECKBOX ck_mma    250 330 220 ., label("AICc Model Averaging (aicavg)") option(aicavg)
+END
+
+DIALOG panel, tabtitle("Panel / Spatial / IV")
+BEGIN
+  GROUPBOX gb_est    10  10  480 65, label("Panel Estimator (requires xtset)")
+  RADIO    rb_dfe    20  35  180 ., first label("Dynamic Fixed Effects (dfe)") option(dfe)
+  RADIO    rb_pmg    210 35  190 ., last  label("Pooled Mean Group (pmg)") option(pmg)
+  CHECKBOX ck_csa    405 35  75  ., label("CS-ARDL") option(csa)
+
+  GROUPBOX gb_spat   10  85  480 75, label("Dynamic Spatial Panel Component")
+  TEXT     tx_wmat   20  105 140 ., label("Spatial weight matrix W:")
+  EDIT     ed_wmat   165 105 120 ., option(wmat)
+  TEXT     tx_spat   300 105 70  ., label("Model:")
+  COMBOBOX cb_spat   375 105 100 ., dropdownlist contents(spat_list) option(spatial)
+
+  GROUPBOX gb_iv     10  170 480 125, label("Panel Instrumental Variables (2SLS / Post-Lasso IV)")
+  TEXT     tx_end    20  190 140 ., label("Endogenous vars:")
+  VARLIST  vl_end    165 190 310 ., option(endog) numeric
+  TEXT     tx_ivs    20  220 140 ., label("External instruments:")
+  VARLIST  vl_ivs    165 220 310 ., option(iv) numeric
+  TEXT     tx_ivl    20  250 140 ., label("Internal IV lags:")
+  EDIT     ed_ivl    165 250 100 ., option(ivlags)
+  TEXT     tx_ivm    280 250 85  ., label("IV method:")
+  COMBOBOX cb_ivm    370 250 105 ., dropdownlist contents(ivm_list) option(ivmethod)
+
+  TEXT     tx_vce    10  315 110 ., label("VCE / Std. Errors:")
+  EDIT     ed_vce    125 315 180 ., option(vce)
+END
+
+LIST ls_list
+BEGIN
+  ""
+  aic
+  bic
+END
+
+LIST gap_list
+BEGIN
+  skip
+  regime
+  interpolate
+END
+
+LIST spat_list
+BEGIN
+  ""
+  sdm
+  sar
+  slx
+END
+
+LIST ivm_list
+BEGIN
+  2sls
+  lasso
+END
+
+INCLUDE ifin
+
+OK ok1,      label("OK")
+CANCEL can1, label("Cancel")
+SUBMIT sub1, label("Submit")
+COPY copy1
+
+PROGRAM command
+BEGIN
+  put "ardlflex "
+  require main.vn_dv
+  put main.vn_dv " "
+  put main.vl_iv " "
+  INCLUDE _ifin_pr
+  beginoptions
+    optionarg /hidedefault main.sp_p
+    optionarg main.ed_q
+    optionarg main.cb_ls
+    optionarg /hidedefault main.sp_ml
+    optionarg /hidedefault main.ed_pen
+    optionarg /hidedefault main.ed_alp
+    option main.ck_apen
+    option main.ck_comb
+    optionarg main.ed_brk
+    optionarg /hidedefault main.cb_gap
+    optionarg main.vl_qd
+    optionarg /hidedefault main.sp_nq
+    option main.ck_tvp
+    option main.ck_mma
+    option panel.rb_pmg
+    option panel.ck_csa
+    optionarg panel.ed_wmat
+    optionarg panel.cb_spat
+    optionarg panel.vl_end
+    optionarg panel.vl_ivs
+    optionarg panel.ed_ivl
+    optionarg /hidedefault panel.cb_ivm
+    optionarg panel.ed_vce
+  endoptions
+END

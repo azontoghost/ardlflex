@@ -1,0 +1,416 @@
+
+  ___  ____  ____  ____  ____ ©
+ /__    /   ____/   /   ____/      17.0
+___/   /   /___/   /   /___/       MP—Parallel Edition
+
+ Statistics and Data Science       Copyright 1985-2021 StataCorp LLC
+                                   StataCorp
+                                   4905 Lakeway Drive
+                                   College Station, Texas 77845 USA
+                                   800-STATA-PC        https://www.stata.com
+                                   979-696-4600        stata@stata.com
+
+Stata license: Unlimited-user 64-core network perpetual
+Serial number: 18461036
+  Licensed to: TEAM BTCR
+               TEAM BTCR
+
+Notes:
+      1. Stata is running in batch mode.
+      2. Unicode is supported; see help unicode_advice.
+      3. More than 2 billion observations are allowed; see help obs_advice.
+      4. Maximum number of variables is set to 5,000; see help set_maxvar.
+
+. do generate_gallery.do 
+
+. *! generate_gallery.do -- Renders 6 publication-quality Stata 17 MP PNG figures
+>  for ardlflex.vercel.app
+. version 16.0
+
+. clear all
+
+. set more off
+
+. adopath ++ ".."
+  [1]              ".."
+  [2]  (BASE)      "C:\Program Files\Stata17\ado\base/"
+  [3]  (SITE)      "C:\Program Files\Stata17\ado\site/"
+  [4]              "."
+  [5]  (PERSONAL)  "C:\Users\asuma\ado\personal/"
+  [6]  (PLUS)      "c:\ado\plus/"
+  [7]  (OLDPLACE)  "c:\ado/"
+
+. mata: mata mlib index
+.mlib libraries to be searched are now
+    lmatabase;lmataado;lmatabma;lmatacollect;lmataerm;lmatafc;lmatagsem;lmatalass
+> o;lmatamcmc;lmatameta;lmatami;lmatamixlog;lmatanumlib;lmataopt;lmatapath;lmatap
+> ostest;lmatapss;lmatasem;lmatasp;lmatasvy;lmatatab;lardlflex;lmoremata;lmoremat
+> a10;lmoremata11;lmoremata14;lxtoaxaca
+
+. 
+. capture mkdir "../assets"
+
+. capture mkdir "../assets/gallery"
+
+. 
+. /* ----------------------------------------------------------------------------
+>    Figures 1-4: Macro / Energy Time-Series with Structural Break (2020q1)
+>    ----------------------------------------------------------------------------
+>  */
+. set seed 202610
+
+. set obs 110
+Number of observations (_N) was 0, now 110.
+
+. gen date = tq(1998q1) + _n - 1
+
+. format date %tq
+
+. tsset date
+
+Time variable: date, 1998q1 to 2025q2
+        Delta: 1 quarter
+
+. 
+. gen double efficiency = rnormal(0, 1)
+
+. gen double clean_en   = rnormal(0, 1)
+
+. gen double fossil_en  = rnormal(0, 1)
+
+. gen byte   covid_brk  = (date >= tq(2020q1))
+
+. gen double energy_use = 12
+
+. quietly replace energy_use = 2.5 + 0.48*L.energy_use - 0.35*efficiency - 0.45*c
+> lean_en + 0.50*fossil_en - 3.2*covid_brk + rnormal(0, 0.28) in 2/110
+
+. 
+. ardlflex energy_use efficiency clean_en fossil_en, lags(1) alags(1) breaks(2020
+> q1) vce(hac nw 4)
+
+------------------------------------------------------------------------------
+ardlflex: Flexible Time-Series ARDL Model            Number of obs =       109
+Time var : date            Gap mode: skip            R-squared     =    0.9901
+VCE type : hac             Gaps det: 0               RMSE          =    0.2813
+Shrinkage: None (unpenalized)                        AR spec. rad. =    0.5119
+Breaks   : 240
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+  energy_use | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+  energy_use |
+         L1. |   .5118794   .0248884    20.57   0.000     .4625016    .5612572
+             |
+  efficiency |
+         --. |  -.3944149   .0297019   -13.28   0.000    -.4533426   -.3354872
+         L1. |   .0076327   .0251142     0.30   0.762    -.0421931    .0574585
+             |
+    clean_en |
+         --. |  -.5228564   .0305969   -17.09   0.000    -.5835598   -.4621531
+         L1. |   .0014524   .0346354     0.04   0.967    -.0672632    .0701679
+             |
+   fossil_en |
+         --. |   .5473876   .0311882    17.55   0.000     .4855111    .6092641
+         L1. |  -.0149837   .0301893    -0.50   0.621    -.0748783    .0449109
+             |
+       brk_1 |    -2.8762   .1363358   -21.10   0.000    -3.146686   -2.605714
+       _cons |   2.310444   .1146961    20.14   0.000      2.08289    2.537998
+------------------------------------------------------------------------------
+
+Long-Run Equilibrium Multipliers & Error-Correction Diagnostics
+------------------------------------------------------------------------------
+       Parameter |      Coef.   Delta SE        z    P>|z|   [95% Conf. Int.]
+-----------------+------------------------------------------------------------
+  EC Speed (phi) |    -0.4881     0.0249   -19.61    0.000   -0.5369  -0.4393
+-----------------+------------------------------------------------------------
+  LR: efficiency |    -0.7924     0.0855    -9.27    0.000   -0.9599  -0.6249
+    LR: clean_en |    -1.0682     0.0776   -13.77    0.000   -1.2203  -0.9161
+   LR: fossil_en |     1.0907     0.0964    11.32    0.000    0.9018   1.2796
+-----------------+------------------------------------------------------------
+Short-Run (ECM)  |
+    D.efficiency |    -0.3944     0.0297   -13.28    0.000   -0.4526  -0.3362
+      D.clean_en |    -0.5229     0.0306   -17.09    0.000   -0.5828  -0.4629
+     D.fossil_en |     0.5474     0.0312    17.55    0.000    0.4863   0.6085
+------------------------------------------------------------------------------
+Bounds-style Wald F-stat:  156.212   |   Half-life:   1.04 periods
+------------------------------------------------------------------------------
+
+. 
+. /* Fig 1: Conformal Fan-Chart Forecast */
+. ardlflex_plot, type(fcast) steps(8) exog(drift) ci_method(conformal) style(aer)
+>  ///
+>     title("Dynamic Conformal Fan-Chart Forecast (50% / 80% / 95%)") ///
+>     export("../assets/gallery/fig_fanchart.png, replace width(1800)")
+(file ../assets/gallery/fig_fanchart.png not found)
+file ../assets/gallery/fig_fanchart.png saved as PNG format
+(publication figure exported via graph export ../assets/gallery/fig_fanchart.png,
+>  replace width(1800))
+
+. 
+. /* Fig 2: Historical No-Break Counterfactual */
+. ardlflex_plot, type(cf) nobreak horizon(10) reps(300) style(aer) ///
+>     title("Historical No-Break Counterfactual: Removing the 2020q1 Shock") ///
+>     export("../assets/gallery/fig_counterfactual.png, replace width(1800)")
+(file ../assets/gallery/fig_counterfactual.png not found)
+file ../assets/gallery/fig_counterfactual.png saved as PNG format
+(publication figure exported via graph export ../assets/gallery/fig_counterfactua
+> l.png, replace width(1800))
+
+. 
+. /* Fig 3: Energy Efficiency Rebound Effect */
+. ardlflex_plot, type(rebound) var(efficiency) bench(1.0) horizon(12) reps(300) s
+> tyle(nature) ///
+>     title("Dynamic Energy Efficiency Rebound Effect & Jevons Threshold") ///
+>     export("../assets/gallery/fig_rebound.png, replace width(1800)")
+(file ../assets/gallery/fig_rebound.png not found)
+file ../assets/gallery/fig_rebound.png saved as PNG format
+(publication figure exported via graph export ../assets/gallery/fig_rebound.png, 
+> replace width(1800))
+
+. 
+. /* Fig 4: Clean vs. Fossil Marginal Displacement Ratio */
+. ardlflex_plot, type(displace) new(clean_en) old(fossil_en) horizon(12) reps(300
+> ) style(nature) ///
+>     title("Clean-to-Fossil Marginal Displacement Ratio (MDR)") ///
+>     export("../assets/gallery/fig_displace.png, replace width(1800)")
+(file ../assets/gallery/fig_displace.png not found)
+file ../assets/gallery/fig_displace.png saved as PNG format
+(publication figure exported via graph export ../assets/gallery/fig_displace.png,
+>  replace width(1800))
+
+. 
+. /* Fig 5: Multi-Threshold Quantile-Decomposed Nonlinear Regimes */
+. ardlflex energy_use clean_en fossil_en, qdecomp(clean_en) nq(4) lagselect(bic) 
+> maxlags(2)
+
+------------------------------------------------------------------------------
+ardlflex: Flexible Time-Series ARDL Model            Number of obs =       109
+Time var : date            Gap mode: skip            R-squared     =    0.9254
+VCE type : ols             Gaps det: 0               RMSE          =    0.7649
+Shrinkage: None (unpenalized)                        AR spec. rad. =    0.7720
+Quantile : Multi-threshold partial sums (clean_en, R = 4 regimes)
+Lag Sel. : BIC optimal ARDL(1; 0 0 0 0 0)
+------------------------------------------------------------------------------
+--------------------------------------------------------------------------------
+    energy_use | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+---------------+----------------------------------------------------------------
+    energy_use |
+           L1. |   .7719686   .0425992    18.12   0.000     .6874733    .8564639
+               |
+_ardl_clean_~1 |  -.5362835   .0866213    -6.19   0.000    -.7080964   -.3644706
+_ardl_clean_~2 |  -.8167581   .1245775    -6.56   0.000    -1.063857   -.5696593
+_ardl_clean_~3 |  -.7503184   .1687579    -4.45   0.000    -1.085049   -.4155879
+_ardl_clean_~4 |  -.5871158   .0799311    -7.35   0.000    -.7456587   -.4285728
+     fossil_en |   .4535436   .0735771     6.16   0.000     .3076037    .5994834
+         _cons |   2.206985   .3887656     5.68   0.000      1.43587      2.9781
+--------------------------------------------------------------------------------
+
+Long-Run Equilibrium Multipliers & Error-Correction Diagnostics
+------------------------------------------------------------------------------
+       Parameter |      Coef.   Delta SE        z    P>|z|   [95% Conf. Int.]
+-----------------+------------------------------------------------------------
+  EC Speed (phi) |    -0.2280     0.0426    -5.35    0.000   -0.3115  -0.1445
+-----------------+------------------------------------------------------------
+LR: _ardl_clea~1 |    -2.3518     0.6082    -3.87    0.000   -3.5438  -1.1598
+LR: _ardl_clea~2 |    -3.5818     0.7130    -5.02    0.000   -4.9792  -2.1843
+LR: _ardl_clea~3 |    -3.2904     0.9166    -3.59    0.000   -5.0870  -1.4938
+LR: _ardl_clea~4 |    -2.5747     0.5735    -4.49    0.000   -3.6987  -1.4507
+   LR: fossil_en |     1.9890     0.5200     3.83    0.000    0.9698   3.0081
+-----------------+------------------------------------------------------------
+Short-Run (ECM)  |
+D._ardl_clean_~1 |    -0.5363     0.0866    -6.19    0.000   -0.7061  -0.3665
+D._ardl_clean_~2 |    -0.8168     0.1246    -6.56    0.000   -1.0609  -0.5726
+D._ardl_clean_~3 |    -0.7503     0.1688    -4.45    0.000   -1.0811  -0.4196
+D._ardl_clean_~4 |    -0.5871     0.0799    -7.35    0.000   -0.7438  -0.4305
+     D.fossil_en |     0.4535     0.0736     6.16    0.000    0.3093   0.5978
+------------------------------------------------------------------------------
+Bounds-style Wald F-stat:   19.445   |   Half-life:   2.68 periods
+------------------------------------------------------------------------------
+
+. ardlflex_plot, type(regimes) var(clean_en) horizon(12) style(aer) ///
+>     title("Quartile-Decomposed Nonlinear Pass-Through & Long-Run Profile") ///
+>     export("../assets/gallery/fig_regimes.png, replace width(1800)")
+(note:  named style 27 not found in class color, default attributes used)
+(note:  named style 27 not found in class color, default attributes used)
+(note:  named style 27 not found in class color, default attributes used)
+(note:  named style 27 not found in class color, default attributes used)
+(note:  named style 15 not found in class color, default attributes used)
+(note:  named style 15 not found in class color, default attributes used)
+(note:  named style 15 not found in class color, default attributes used)
+(note:  named style 15 not found in class color, default attributes used)
+(note:  named style 217 not found in class color, default attributes used)
+(note:  named style 217 not found in class color, default attributes used)
+(note:  named style 217 not found in class color, default attributes used)
+(note:  named style 217 not found in class color, default attributes used)
+(note:  named style 180 not found in class color, default attributes used)
+(note:  named style 180 not found in class color, default attributes used)
+(note:  named style 180 not found in class color, default attributes used)
+(note:  named style 180 not found in class color, default attributes used)
+(note:  named style 27 not found in class color, default attributes used)
+(note:  named style 27 not found in class color, default attributes used)
+(note:  named style 27 not found in class color, default attributes used)
+(note:  named style 27 not found in class color, default attributes used)
+(note:  named style 15 not found in class color, default attributes used)
+(note:  named style 15 not found in class color, default attributes used)
+(note:  named style 15 not found in class color, default attributes used)
+(note:  named style 15 not found in class color, default attributes used)
+(note:  named style 217 not found in class color, default attributes used)
+(note:  named style 217 not found in class color, default attributes used)
+(note:  named style 217 not found in class color, default attributes used)
+(note:  named style 217 not found in class color, default attributes used)
+(note:  named style 180 not found in class color, default attributes used)
+(note:  named style 180 not found in class color, default attributes used)
+(note:  named style 180 not found in class color, default attributes used)
+(note:  named style 180 not found in class color, default attributes used)
+(file ../assets/gallery/fig_regimes.png not found)
+file ../assets/gallery/fig_regimes.png saved as PNG format
+(publication figure exported via graph export ../assets/gallery/fig_regimes.png, 
+> replace width(1800))
+
+. 
+. /* ----------------------------------------------------------------------------
+>    Figure 6: Dynamic Spatial Durbin Panel ARDL Spillover Decomposition
+>    ----------------------------------------------------------------------------
+>  */
+. clear
+
+. set seed 202611
+
+. set obs 420
+Number of observations (_N) was 0, now 420.
+
+. gen id = ceil(_n / 35)
+
+. bysort id: gen period = _n
+
+. xtset id period
+
+Panel variable: id (strongly balanced)
+ Time variable: period, 1 to 35
+         Delta: 1 unit
+
+. 
+. mata:
+------------------------------------------------- mata (type end to exit) -------
+:     W = J(12, 12, 0)
+
+:     for (i = 1; i <= 12; i++) {
+>         W[i, (i == 1 ? 12 : i - 1)] = 0.5
+>         W[i, (i == 12 ? 1 : i + 1)] = 0.5
+>     }
+
+:     st_matrix("W_ring", W)
+
+: end
+---------------------------------------------------------------------------------
+
+. 
+. gen double mu_i = rnormal(0, 1) if period == 1
+(408 missing values generated)
+
+. bysort id (period): replace mu_i = mu_i[1]
+(408 real changes made)
+
+. gen double x1 = rnormal(0, 1)
+
+. gen double x2 = rnormal(0, 1)
+
+. gen double u  = rnormal(0, 0.3)
+
+. gen double y  = 0
+
+. mata:
+------------------------------------------------- mata (type end to exit) -------
+:     W      = st_matrix("W_ring")
+
+:     I_m_rW = invsym(I(12) - 0.45 * W)
+
+:     Y_sim  = J(35, 12, 0)
+
+:     X1_m   = rowshape(st_data(., "x1"), 12)'
+
+:     X2_m   = rowshape(st_data(., "x2"), 12)'
+
+:     U_m    = rowshape(st_data(., "u"),  12)'
+
+:     MU_m   = rowshape(st_data(., "mu_i"), 12)'
+
+:     for (t = 1; t <= 35; t++) {
+>         y_prev = (t == 1 ? J(12, 1, 0) : Y_sim[t - 1, .]')
+>         rhs = 0.35 * y_prev + 0.8 * X1_m[t, .]' + 0.6 * (W * X1_m[t, .]') + 0.5
+>  * X2_m[t, .]' + MU_m[t, .]' + U_m[t, .]'
+>         Y_sim[t, .] = (I_m_rW * rhs)'
+>     }
+
+:     st_store(., "y", colshape(Y_sim', 1))
+
+: end
+---------------------------------------------------------------------------------
+
+. 
+. ardlflex y x1 x2, lags(1) alags(0) dfe wmat(W_ring) spatial(sdm) vce(cluster id
+> )
+
+------------------------------------------------------------------------------
+ardlflex: Panel ARDL -- Dynamic Fixed Effects (DFE)  Number of obs =       408
+Panel var: id                                        Num of groups =        12
+Time var : period          Gap mode: skip            R-squared     =    0.9644
+VCE type : cluster         Gaps det: 0               RMSE          =    0.2855
+Shrinkage: None (unpenalized)                        AR spec. rad. =    0.3449
+Spatial  : SDM Dynamic Panel ARDL (W = W_ring)
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+           y | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+           y |
+         L1. |   .3449466   .0177815    19.40   0.000     .3099902     .379903
+             |
+          x1 |    .808087   .0255386    31.64   0.000      .757881    .8582929
+          x2 |    .508342   .0124647    40.78   0.000     .4838379    .5328461
+  _ardl_wy_y |   .4747715   .0311584    15.24   0.000     .4135177    .5360252
+ _ardl_wx_x1 |   .5682706   .0450488    12.61   0.000     .4797098    .6568313
+ _ardl_wx_x2 |   .0094576   .0302586     0.31   0.755    -.0500274    .0689425
+------------------------------------------------------------------------------
+
+Long-Run Equilibrium Multipliers & Error-Correction Diagnostics
+------------------------------------------------------------------------------
+       Parameter |      Coef.   Delta SE        z    P>|z|   [95% Conf. Int.]
+-----------------+------------------------------------------------------------
+  EC Speed (phi) |    -0.6551     0.0178   -36.84    0.000   -0.6899  -0.6202
+-----------------+------------------------------------------------------------
+          LR: x1 |     1.2336     0.0710    17.38    0.000    1.0945   1.3727
+          LR: x2 |     0.7760     0.0170    45.71    0.000    0.7428   0.8093
+  LR: _ardl_wy_y |     0.7248     0.0327    22.18    0.000    0.6607   0.7888
+ LR: _ardl_wx_x1 |     0.8675     0.0889     9.75    0.000    0.6932   1.0418
+ LR: _ardl_wx_x2 |     0.0144     0.0465     0.31    0.756   -0.0767   0.1056
+-----------------+------------------------------------------------------------
+Short-Run (ECM)  |
+            D.x1 |     0.8081     0.0255    31.64    0.000    0.7580   0.8581
+            D.x2 |     0.5083     0.0125    40.78    0.000    0.4839   0.5328
+    D._ardl_wy_y |     0.4748     0.0312    15.24    0.000    0.4137   0.5358
+   D._ardl_wx_x1 |     0.5683     0.0450    12.61    0.000    0.4800   0.6566
+   D._ardl_wx_x2 |     0.0095     0.0303     0.31    0.755   -0.0498   0.0688
+------------------------------------------------------------------------------
+Bounds-style Wald F-stat:  2.1e+04   |   Half-life:   0.65 periods
+------------------------------------------------------------------------------
+Panel IV Diagnostics (2sls | Endog: 1 | Active IVs: 4/4)
+  First-stage min partial F :    76.422  (Strong instruments)
+  Wu-Hausman endogeneity F  :     1.183  (p = 0.2775)
+  Overidentification J-stat :     5.264  (df = 3, p = 0.1534)
+------------------------------------------------------------------------------
+
+. ardlflex_plot, type(spillover) var(x1) horizon(10) reps(200) style(aer) ///
+>     title("Spatial Durbin Panel ARDL: Direct vs. Indirect Spillovers") ///
+>     export("../assets/gallery/fig_spatial_spillover.png, replace width(1800)")
+(file ../assets/gallery/fig_spatial_spillover.png not found)
+file ../assets/gallery/fig_spatial_spillover.png saved as PNG format
+(publication figure exported via graph export ../assets/gallery/fig_spatial_spill
+> over.png, replace width(1800))
+
+. 
+. di as result "ALL 6 GALLERY FIGURES GENERATED SUCCESSFULLY!"
+ALL 6 GALLERY FIGURES GENERATED SUCCESSFULLY!
+
+. 
+end of do-file

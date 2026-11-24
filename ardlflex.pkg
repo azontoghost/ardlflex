@@ -1,0 +1,54 @@
+v 3
+d 'ARDLFLEX': Flexible Unified Time-Series & Panel ARDL Estimator
+d
+d ardlflex estimates Autoregressive Distributed Lag (ARDL) models across
+d single time series (tsset) and balanced or unbalanced panels (xtset).
+d Novel features include Lag-Elasticity Elastic-Net Shrinkage, automatic
+d Sup-Wald structural break detection, gap-safe contiguous-spell lag
+d construction, Pooled Mean Group (PMG) / Dynamic Fixed Effects (DFE) /
+d CS-ARDL panel engines, asymmetric partial-sum pass-through, dynamic
+d multi-step scenario forecasting (ardlflex_fcast), and dynamic policy /
+d no-break counterfactual simulations (ardlflex_cf).
+d
+d KW: ARDL
+d KW: panel data
+d KW: time series
+d KW: elastic net
+d KW: structural breaks
+d KW: forecasting
+d KW: counterfactual
+d
+d Requires: Stata version 16.0
+d Distribution-Date: 20261124
+d
+d Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D.
+d         Independent Researcher
+d Support: email asumadusarkodiesamuel@yahoo.com
+d
+f ardlflex.ado
+f ardlflex_p.ado
+f ardlflex_fcast.ado
+f ardlflex_cf.ado
+f ardlflex_estat.ado
+f ardlflex_plot.ado
+f ardlflex_export.ado
+f ardlflex_report.ado
+f ardlflex_demo.ado
+f ardlflex.dlg
+f ardlflex_uroot.ado
+f ardlflex_rebound.ado
+f ardlflex_spillover.ado
+f ardlflex_displace.ado
+f ardlflex_mata.mata
+f ardlflex_build.do
+f lardlflex.mlib
+f ardlflex.sthlp
+f ardlflex_fcast.sthlp
+f ardlflex_cf.sthlp
+f ardlflex_estat.sthlp
+f ardlflex_plot.sthlp
+f ardlflex_export.sthlp
+f ardlflex_uroot.sthlp
+f ardlflex_rebound.sthlp
+f ardlflex_spillover.sthlp
+f ardlflex_displace.sthlp
