@@ -1,0 +1,175 @@
+
+  ___  ____  ____  ____  ____ ©
+ /__    /   ____/   /   ____/      17.0
+___/   /   /___/   /   /___/       MP—Parallel Edition
+
+ Statistics and Data Science       Copyright 1985-2021 StataCorp LLC
+                                   StataCorp
+                                   4905 Lakeway Drive
+                                   College Station, Texas 77845 USA
+                                   800-STATA-PC        https://www.stata.com
+                                   979-696-4600        stata@stata.com
+
+Stata license: Unlimited-user 64-core network perpetual
+Serial number: 18461036
+  Licensed to: TEAM BTCR
+               TEAM BTCR
+
+Notes:
+      1. Stata is running in batch mode.
+      2. Unicode is supported; see help unicode_advice.
+      3. More than 2 billion observations are allowed; see help obs_advice.
+      4. Maximum number of variables is set to 5,000; see help set_maxvar.
+
+. do test_advanced_stata.do 
+
+. clear all
+
+. adopath ++ "C:/Users/asuma/.gemini/antigravity/scratch/ardlflex"
+  [1]              "C:/Users/asuma/.gemini/antigravity/scratch/ardlflex"
+  [2]  (BASE)      "C:\Program Files\Stata17\ado\base/"
+  [3]  (SITE)      "C:\Program Files\Stata17\ado\site/"
+  [4]              "."
+  [5]  (PERSONAL)  "C:\Users\asuma\ado\personal/"
+  [6]  (PLUS)      "c:\ado\plus/"
+  [7]  (OLDPLACE)  "c:\ado/"
+
+. mata: mata mlib index
+.mlib libraries to be searched are now
+    lmatabase;lmataado;lmatabma;lmatacollect;lmataerm;lmatafc;lmatagsem;lmatalass
+> o;lmatamcmc;lmatameta;lmatami;lmatamixlog;lmatanumlib;lmataopt;lmatapath;lmatap
+> ostest;lmatapss;lmatasem;lmatasp;lmatasvy;lmatatab;lardlflex;lmoremata;lmoremat
+> a10;lmoremata11;lmoremata14;lxtoaxaca
+
+. 
+. use "C:/Users/asuma/.gemini/antigravity/scratch/ardlflex/benchmarks/data/lutkep
+> ohl2.dta", clear
+(Quarterly SA West German macro data, Bil DM, from Lutkepohl 1993 Table E.1)
+
+. gen t = _n
+
+. tsset t
+
+Time variable: t, 1 to 92
+        Delta: 1 unit
+
+. 
+. ardlflex_shocks ln_inc
+
+------------------------------------------------------------------------
+ardlflex Pre-NARDL Large-Shock & Asymmetry Screening: ln_inc
+------------------------------------------------------------------------
+Large Shocks (|z| > 2) : 3 ( 3.30%) | Extreme (|z| > 3): 1
+Skewness :  -0.532 | Excess Kurtosis :   2.007 | Pos/Neg Ratio :  1.618
+Recommendation : Multi-Threshold QARDL (qdecomp, nq(4)) STRONGLY RECOMMENDED
+------------------------------------------------------------------------
+
+. ardlflex_causality ln_inc ln_consump, lags(2) dmax(1)
+
+------------------------------------------------------------------------
+ardlflex Hybrid Nonlinear, Multi-Horizon & ECM Causality: ln_inc -> ln_consump
+------------------------------------------------------------------------
+1. Toda-Yamamoto Linear Wald (p+dmax) : F =    8.786  p =  0.0003
+2. Nonlinear Asymmetric Causality     : F =  249.882  p =  0.0000
+3. Long-Run ECM Cointegrating Channel : z =    4.100  p =  0.0000
+------------------------------------------------------------------------
+Omnibus Cauchy Combination Test       : T =  1.1e+14  p =  0.0000
+------------------------------------------------------------------------
+
+. ardlflex ln_consump ln_inc ln_inv, lags(1) alags(1) vce(ols)
+
+------------------------------------------------------------------------------
+ardlflex: Flexible Time-Series ARDL Model            Number of obs =        91
+Time var : t               Gap mode: skip            R-squared     =    0.9998
+VCE type : ols             Gaps det: 0               RMSE          =    0.0081
+Shrinkage: None (unpenalized)                        AR spec. rad. =    0.7035
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+  ln_consump | Coefficient  Std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+  ln_consump |
+         L1. |   .7034626   .0560063    12.56   0.000     .5921071    .8148181
+             |
+      ln_inc |
+         --. |   .4265205   .0754211     5.66   0.000     .2765631    .5764778
+         L1. |  -.1355016   .0923707    -1.47   0.146    -.3191594    .0481562
+             |
+      ln_inv |
+         --. |   .0574355   .0199406     2.88   0.005     .0177882    .0970829
+         L1. |   -.063164   .0201206    -3.14   0.002     -.103169   -.0231589
+             |
+       _cons |   .0408745   .0129583     3.15   0.002       .01511    .0666391
+------------------------------------------------------------------------------
+
+Long-Run Equilibrium Multipliers & Error-Correction Diagnostics
+------------------------------------------------------------------------------
+       Parameter |      Coef.   Delta SE        z    P>|z|   [95% Conf. Int.]
+-----------------+------------------------------------------------------------
+  EC Speed (phi) |    -0.2965     0.0560    -5.29    0.000   -0.4063  -0.1868
+-----------------+------------------------------------------------------------
+      LR: ln_inc |     0.9814     0.0338    29.01    0.000    0.9151   1.0477
+      LR: ln_inv |    -0.0193     0.0392    -0.49    0.622   -0.0962   0.0576
+-----------------+------------------------------------------------------------
+Short-Run (ECM)  |
+        D.ln_inc |     0.4265     0.0754     5.66    0.000    0.2787   0.5743
+        D.ln_inv |     0.0574     0.0199     2.88    0.004    0.0184   0.0965
+------------------------------------------------------------------------------
+Bounds-style Wald F-stat:    9.399   |   Half-life:   1.97 periods
+------------------------------------------------------------------------------
+
+. ardlflex_decompose
+
+------------------------------------------------------------------------
+ardlflex Dynamic Variance & Level Decomposition | Depvar: ln_consump
+------------------------------------------------------------------------
+               Component  Var. Share (%)      Mean Level
+------------------------------------------------------------------------
+          AR_Persistence           70.58          4.8675
+                  ln_inc           29.94          2.0633
+                  ln_inv           -0.54         -0.0337
+         Breaks_FE_Const            0.00          0.0409
+    Unexplained_Residual            0.02          0.0000
+------------------------------------------------------------------------
+
+. ardlflex_decouple, var(ln_inc) growth(1.0)
+
+------------------------------------------------------------------------
+ardlflex Dynamic Tapio (2005) Decoupling / Coupling Analysis: ln_inc
+------------------------------------------------------------------------
+Long-Run Elasticity :    0.9814 (SE =  0.0338)
+Test H0: e = 1 (Coupling) p-value :  0.5823
+Tapio Regime State  : Expansive Coupling (0.8 <= e <= 1.2)
+------------------------------------------------------------------------
+
+. ardlflex_policy, var(ln_inc) shock(0.10) horizon(12)
+
+------------------------------------------------------------------------
+ardlflex Dynamic Policy Intervention Evaluator: ln_inc (Shock = .1)
+------------------------------------------------------------------------
+Immediate Impact (h=0)    :     0.0427
+Long-Run Policy Effect    :     0.0981 (SE =  0.0034)
+Cumulative AUC (h=1..12) :     1.0480 | Half-Life =  1.97
+------------------------------------------------------------------------
+
+. ardlflex_endog, var(ln_inc)
+
+------------------------------------------------------------------------
+ardlflex Reverse Causality & Oster (2019) OVB Sensitivity Audit: ln_inc
+------------------------------------------------------------------------
+Forward F (ln_inc -> ln_consump) :   31.763 (p=0.0000)
+Reverse F (ln_consump -> ln_inc) :    5.911 (p=0.0039) | RCR = 0.157
+Oster delta* (R_max=1.00) :   -8.608 | Bias-Adj LR =   1.0954
+------------------------------------------------------------------------
+
+. ardlflex_rcp, rcp(rcp85) startyear(2025) steps(75)
+
+------------------------------------------------------------------------
+ardlflex IPCC AR5 Scenario Pathway: RCP85 (forcing, 2025 -> 2100)
+------------------------------------------------------------------------
+Start (2025):   3.03 W/m^2 | End (2100):   8.50 W/m^2 | Relative Index:  2.810x
+
+. di "STATA_ADVANCED_7_OK"
+STATA_ADVANCED_7_OK
+
+. 
+end of do-file

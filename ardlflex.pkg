@@ -19,10 +19,11 @@ d KW: forecasting
 d KW: counterfactual
 d
 d Requires: Stata version 16.0
-d Distribution-Date: 20261124
+d Distribution-Date: 20261125
 d
 d Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D.
 d         Independent Researcher
+d         ORCID: https://orcid.org/0000-0001-5035-5983
 d Support: email asumadusarkodiesamuel@yahoo.com
 d
 f ardlflex.ado
@@ -39,6 +40,15 @@ f ardlflex_uroot.ado
 f ardlflex_rebound.ado
 f ardlflex_spillover.ado
 f ardlflex_displace.ado
+f ardlflex_decompose.ado
+f ardlflex_decouple.ado
+f ardlflex_policy.ado
+f ardlflex_endog.ado
+f ardlflex_causality.ado
+f ardlflex_shocks.ado
+f ardlflex_rcp.ado
+f ardlflex_coefplot.ado
+f ardlflex_groupplot.ado
 f ardlflex_mata.mata
 f ardlflex_build.do
 f lardlflex.mlib

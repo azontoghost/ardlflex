@@ -160,9 +160,9 @@ ardlflex_demo</pre>
     </div>
     <div class="hero-stats">
       <div class="stat-card"><div class="num">3</div><div class="lbl">Native Ecosystems: Stata (Mata), Python (NumPy/SciPy), &amp; Base R</div></div>
-      <div class="stat-card"><div class="num">30/30</div><div class="lbl">Verified Unit Test Suites Passing (10 Stata + 10 Python + 10 R)</div></div>
-      <div class="stat-card"><div class="num">11</div><div class="lbl">Publication-Ready Figure Types + 5 Journal Themes</div></div>
-      <div class="stat-card"><div class="num">4</div><div class="lbl">Table Export Formats (LaTeX, RTF/HTML, Markdown, CSV)</div></div>
+      <div class="stat-card"><div class="num">33/33</div><div class="lbl">Verified Unit Test Suites Passing (11 Stata + 11 Python + 11 R)</div></div>
+      <div class="stat-card"><div class="num">16+</div><div class="lbl">Publication Figure Types (Forest, Group, RCP2.6–8.5) + 5 Themes</div></div>
+      <div class="stat-card"><div class="num">4</div><div class="lbl">Classic Published Benchmarks Replicated to 4 Decimal Places</div></div>
     </div>
   </div>
 </header>
@@ -200,8 +200,10 @@ ardlflex_demo</pre>
       <div class="fcard"><span class="tag">Nonlinearity</span><h3>Quantile Partial Sums &amp; Symmetry</h3><p>Decompose regressors into quartiles, quintiles, deciles, or custom cutpoints (<code>qdecomp</code>), with individual AIC/BIC lags and joint/pairwise LR &amp; SR symmetry tests + ratios.</p></div>
       <div class="fcard"><span class="tag">Panel &amp; Spatial</span><h3>DFE, PMG, CS-ARDL &amp; Spatial SDM</h3><p>Unified panel engine supporting Dynamic Fixed Effects, Pooled Mean Group, Cross-Sectional Averages, and Spatial SLX/SAR/SDM with automatic Kelejian–Prucha IVs &amp; Moran's <i>I</i>.</p></div>
       <div class="fcard"><span class="tag">Endogeneity</span><h3>Panel IV &amp; Post-Lasso First Stage</h3><p>Seamless external (<code>iv</code>) and gap-safe internal lagged instruments (<code>ivlags</code>) with Post-Lasso instrument selection (<code>ivmethod="lasso"</code>), First-Stage F, Wu–Hausman, and Hansen J.</p></div>
-      <div class="fcard"><span class="tag">Forecasting &amp; CF</span><h3>Conformal Fan-Charts &amp; Counterfactuals</h3><p>Dynamic multi-step forecasts (<code>hold</code>, <code>drift</code>, <code>ar</code>, custom scenarios) with analytic, bootstrap, or distribution-free conformal intervals, plus <code>nobreak</code> &amp; policy-shock counterfactuals.</p></div>
-      <div class="fcard"><span class="tag">Policy Analytics</span><h3>Combined Effects, Rebound, Spillover &amp; MDR</h3><p>Automatic 3-standard combined LR/SR/Impact tests (Joint Wald, Net Sum, 1-SD Standardized) plus dedicated Jevons/rebound, direct/indirect spillover, and replacement MDR modules.</p></div>
+      <div class="fcard"><span class="tag">Forecasting &amp; IPCC RCPs</span><h3>Conformal Fan-Charts &amp; RCP2.6–RCP8.5</h3><p>Dynamic forecasts with analytic, bootstrap, or conformal intervals — plus built-in standardized <strong>IPCC RCP2.6, RCP4.5, RCP6.0 &amp; RCP8.5</strong> pathways up to 2100 (standalone or extended from observed history).</p></div>
+      <div class="fcard"><span class="tag">Policy &amp; Decoupling</span><h3>Decomposition, Tapio Decoupling &amp; Policy AUC</h3><p>Exact covariance variance decomposition (<code>decompose</code>), 8-state Tapio (2005) decoupling/coupling (<code>decouple</code>), cumulative policy AUC (<code>policy</code>), plus Rebound, Spillover, and MDR modules.</p></div>
+      <div class="fcard"><span class="tag py">Causal &amp; OVB Audit</span><h3>Reverse Causality, Oster &delta;* &amp; HNMS Causality</h3><p>Bidirectional Reverse Causality Ratio (RCR), Oster (2019) OVB breakdown &delta;* (<code>endog_audit</code>), and Hybrid Nonlinear/Multi-Horizon/ECM Omnibus Causality (<code>flex_causality</code>) via Cauchy combination.</p></div>
+      <div class="fcard"><span class="tag r">Pre-NARDL &amp; Forest Plots</span><h3>Large-Shock Screening &amp; Dot-Whisker Graphics</h3><p>Screen heavy tails &amp; asymmetry <em>before</em> NARDL/QARDL (<code>shock_screen</code>), and generate modern 90%/95% Dot-Whisker Forest plots (<code>plot_coef</code>) and named Panel Group-Comparison plots (<code>plot_groups</code>).</p></div>
     </div>
   </div>
 </section>
@@ -254,19 +256,42 @@ ardlflex_demo</pre>
           </select>
         </div>
         <div class="field">
-          <label for="b-ci">Forecast CI Method</label>
+          <label for="b-ci">Forecast CI &amp; IPCC RCP</label>
           <select id="b-ci" onchange="buildCmd()">
             <option value="conformal">Conformal (distribution-free)</option>
             <option value="bootstrap">Residual Bootstrap</option>
             <option value="analytic">Analytic MA(&infin;)</option>
           </select>
         </div>
+        <div class="field">
+          <label for="b-rcp">IPCC Climate Pathway (to 2100)</label>
+          <select id="b-rcp" onchange="buildCmd()">
+            <option value="none">Standard Drift Forecast</option>
+            <option value="rcp26">IPCC RCP2.6 (Strong Mitigation)</option>
+            <option value="rcp45">IPCC RCP4.5 (Stabilization)</option>
+            <option value="rcp60">IPCC RCP6.0 (High-Intermediate)</option>
+            <option value="rcp85">IPCC RCP8.5 (High Emissions)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="b-plot">Primary Visualization</label>
+          <select id="b-plot" onchange="buildCmd()">
+            <option value="coef">Dot-Whisker Forest Plot</option>
+            <option value="groups">Panel Group-Comparison Plot</option>
+            <option value="fcast">Forecast / IPCC RCP Fan-Chart</option>
+            <option value="decouple">Tapio Decoupling Zones</option>
+          </select>
+        </div>
         <div class="checks">
+          <label><input type="checkbox" id="c-shk" onchange="buildCmd()" checked> Pre-NARDL Shock Screen</label>
           <label><input type="checkbox" id="c-pen" onchange="buildCmd()"> Auto EBIC Shrinkage</label>
           <label><input type="checkbox" id="c-brk" onchange="buildCmd()" checked> Auto Break Scan</label>
           <label><input type="checkbox" id="c-iv" onchange="buildCmd()"> Post-Lasso Panel IV</label>
           <label><input type="checkbox" id="c-csa" onchange="buildCmd()"> CS-ARDL</label>
           <label><input type="checkbox" id="c-comb" onchange="buildCmd()" checked> Combined LR/SR</label>
+          <label><input type="checkbox" id="c-endog" onchange="buildCmd()"> Reverse Causality &amp; Oster OVB</label>
+          <label><input type="checkbox" id="c-caus" onchange="buildCmd()"> HNMS Omnibus Causality</label>
+          <label><input type="checkbox" id="c-dec" onchange="buildCmd()"> Decompose + Tapio Decouple</label>
           <label><input type="checkbox" id="c-tvp" onchange="buildCmd()"> Kernel TVP-ARDL</label>
         </div>
       </div>
@@ -340,6 +365,38 @@ ardlflex_demo</pre>
           <code>Python: af.plot_spillover(spi, theme="aer")  |  R: ardlflex_plot(spi, "spillover", theme="aer")</code>
         </div>
       </div>
+      <div class="gcard">
+        <img src="assets/gallery/fig_coefplot.png" alt="Multi-Model Coefficient Forest Plot" loading="lazy" />
+        <div class="gcard-body">
+          <h4>7. Multi-Model Coefficient / Forest Plot (90%/95% CIs + Asterisks)</h4>
+          <code>Stata: ardlflex_coefplot, which(lr) export("fig_coef.pdf, replace")</code>
+          <code>Python: af.plot_coef([m1, m2], which="lr", theme="aer")  |  R: ardlflex_plot(list(m1, m2), "coef")</code>
+        </div>
+      </div>
+      <div class="gcard">
+        <img src="assets/gallery/fig_groupplot.png" alt="Panel Group-Comparison Forest Plot" loading="lazy" />
+        <div class="gcard-body">
+          <h4>8. Panel Group-Comparison Forest Plot (Named Firms vs. Pooled LR Mean)</h4>
+          <code>Stata: ardlflex_groupplot, var(mvalue) export("fig_groups.pdf, replace")</code>
+          <code>Python: af.plot_groups(m_dfe, var="mvalue", group_labels=names)  |  R: ardlflex_plot(m_dfe, "groups", group_labels=names)</code>
+        </div>
+      </div>
+      <div class="gcard">
+        <img src="assets/gallery/fig_decouple.png" alt="Dynamic Tapio Decoupling Zones" loading="lazy" />
+        <div class="gcard-body">
+          <h4>9. Dynamic Tapio (2005) Decoupling / Coupling Regime Zones</h4>
+          <code>Stata: ardlflex_decouple, var(ln_inc) growth(1.0)</code>
+          <code>Python: af.plot_decouple(dc, theme="nature")  |  R: ardlflex_plot(dc, "decouple", theme="nature")</code>
+        </div>
+      </div>
+      <div class="gcard">
+        <img src="assets/gallery/fig_rcp_extended.png" alt="Observed History + IPCC RCP2.6-RCP8.5 Projections to 2100" loading="lazy" />
+        <div class="gcard-body">
+          <h4>10. Observed History &amp; IPCC RCP2.6–RCP8.5 Projections to 2100</h4>
+          <code>Stata: ardlflex_rcp, rcp(rcp85) startyear(2025) steps(75)</code>
+          <code>Python: af.plot_rcp(rcps, history=(yrs, y), theme="nature")  |  R: ardlflex_plot(rcps, "rcp", history=list(x=yrs, y=y))</code>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -354,6 +411,7 @@ ardlflex_demo</pre>
         <button class="tab-btn" onclick="setCaseTab('t2', this)">2. Clean vs. Fossil Displacement</button>
         <button class="tab-btn" onclick="setCaseTab('t3', this)">3. Spatial Durbin Carbon Spillovers</button>
         <button class="tab-btn" onclick="setCaseTab('t4', this)">4. Multi-Model Journal Export</button>
+        <button class="tab-btn" onclick="setCaseTab('t5', this)">5. IPCC RCP2.6–8.5 &amp; Causal Audit</button>
       </div>
       <div class="lang-pills light" role="tablist" aria-label="Case study language">
         <button class="lang-pill active" onclick="setCaseLang('stata', this)">Stata</button>
@@ -374,7 +432,7 @@ ardlflex_demo</pre>
 <section id="cite">
   <div class="container">
     <h2 class="sec-title">Author &amp; Citation</h2>
-    <p class="sec-sub">Developed by <strong>Samuel Asumadu Sarkodie, Ph.D., Ph.D.</strong> (Independent Researcher &bull; <a href="mailto:asumadusarkodiesamuel@yahoo.com">asumadusarkodiesamuel@yahoo.com</a>).</p>
+    <p class="sec-sub">Developed by <strong>Samuel Asumadu Sarkodie, Ph.D., Ph.D.</strong> (Independent Researcher &bull; <a href="mailto:asumadusarkodiesamuel@yahoo.com">asumadusarkodiesamuel@yahoo.com</a> &bull; ORCID: <a href="https://orcid.org/0000-0001-5035-5983" target="_blank" rel="noopener">0000-0001-5035-5983</a>).</p>
     <div class="cite-grid">
       <div class="cite-box">
         <div class="install-top"><span>BibTeX</span><button class="btn-copy" onclick="copyText('bib-txt', this)">Copy BibTeX</button></div>
@@ -451,11 +509,17 @@ function buildCmd() {
   const lags = document.getElementById('b-lags').value;
   const spat = document.getElementById('b-spatial').value;
   const ci = document.getElementById('b-ci').value;
+  const rcp = document.getElementById('b-rcp').value;
+  const plt = document.getElementById('b-plot').value;
+  const shk = document.getElementById('c-shk').checked;
   const pen = document.getElementById('c-pen').checked;
   const brk = document.getElementById('c-brk').checked;
   const iv = document.getElementById('c-iv').checked;
   const csa = document.getElementById('c-csa').checked;
   const comb = document.getElementById('c-comb').checked;
+  const endog = document.getElementById('c-endog').checked;
+  const caus = document.getElementById('c-caus').checked;
+  const dec = document.getElementById('c-dec').checked;
   const tvp = document.getElementById('c-tvp').checked;
 
   let lines = [];
@@ -463,6 +527,8 @@ function buildCmd() {
   if (builderLang === 'stata') {
     lines.push(data === 'ts' ? 'tsset date' : 'xtset id period');
     lines.push('ardlflex_uroot y x1 x2, lags(2)');
+    if (shk) lines.push('ardlflex_shocks x1');
+    if (caus) lines.push('ardlflex_causality x1 y, lags(2) dmax(1)');
     let opts = [];
     if (lags === 'manual') opts.push('lags(2) alags(1 2)');
     else if (lags === 'bic') opts.push('lagselect(bic) maxlags(3)');
@@ -494,14 +560,24 @@ function buildCmd() {
       if (spat !== 'none') lines.push('estat moran');
     }
     if (comb) lines.push('estat combined x1 x2');
+    if (dec) {
+      lines.push('ardlflex_decompose');
+      lines.push('ardlflex_decouple, var(x1) growth(1.0)');
+    }
+    if (endog) lines.push('ardlflex_endog, var(x1)');
+    if (rcp !== 'none') lines.push(`ardlflex_rcp, rcp(${rcp}) startyear(2025) steps(75)`);
     lines.push(`ardlflex_fcast, steps(8) exog(drift) ci_method(${ci})`);
-    lines.push(`ardlflex_plot, type(fcast) steps(8) exog(drift) ci_method(${ci}) style(aer)`);
+    if (plt === 'coef') lines.push('ardlflex_coefplot, which(lr) export("fig_coef.pdf, replace")');
+    else if (plt === 'groups' && data === 'panel') lines.push('ardlflex_groupplot, var(x1) export("fig_groups.pdf, replace")');
+    else lines.push(`ardlflex_plot, type(fcast) steps(8) exog(drift) ci_method(${ci}) style(aer)`);
     lines.push('ardlflex_export using "Table1.tex", replace');
   } else if (builderLang === 'python') {
     lines.push('import ardlflex as af');
     lines.push(data === 'ts'
       ? 'ur = af.uroot(df, "y", time="date", method="adf")'
       : 'ur = af.uroot(df, "y", time="period", panel="id", method="cips")');
+    if (shk) lines.push('scr = af.shock_screen(df, var="x1", timevar="date", depvar="y")');
+    if (caus) lines.push('caus = af.flex_causality(df, cause="x1", effect="y", timevar="date", lags=2, dmax=1)');
 
     let kw = [];
     kw.push(data === 'ts' ? 'timevar="date"' : 'timevar="period", panelvar="id"');
@@ -535,14 +611,29 @@ function buildCmd() {
       if (spat !== 'none') lines.push('mor = af.moran_test(res)');
     }
     if (comb) lines.push('comb = af.combined_effects(res, vars=["x1", "x2"])');
-    lines.push(`fc = af.forecast(res, steps=8, exog="drift", ci_method="${ci}")`);
-    lines.push('af.plot_fcast(fc, theme="aer", save="forecast.png")');
+    if (dec) {
+      lines.push('dec = af.decompose_effects(res)');
+      lines.push('dc  = af.decouple_effect(res, driver_var="x1", horizon=12)');
+    }
+    if (endog) lines.push('ea = af.endog_audit(res, var="x1")');
+    if (rcp !== 'none') {
+      lines.push(`fc = af.forecast(res, steps=75, rcp="${rcp}", rcp_vars=["x1"], rcp_start_year=2025, ci_method="${ci}")`);
+    } else {
+      lines.push(`fc = af.forecast(res, steps=8, exog="drift", ci_method="${ci}")`);
+    }
+    if (plt === 'coef') lines.push('af.plot_coef(res, which="lr", theme="aer", save="fig_coef.pdf")');
+    else if (plt === 'groups' && data === 'panel') lines.push('af.plot_groups(res, var="x1", theme="aer", save="fig_groups.pdf")');
+    else if (plt === 'decouple') lines.push('af.plot_decouple(af.decouple_effect(res, "x1"), theme="nature", save="fig_decouple.pdf")');
+    else if (rcp !== 'none') lines.push(`af.plot_rcp({"${rcp}": fc}, history=(hist_yrs, hist_y), theme="nature", save="fig_rcp.pdf")`);
+    else lines.push('af.plot_fcast(fc, theme="aer", save="forecast.png")');
     lines.push('af.export_table(res, fmt="latex", path="Table1.tex")');
   } else {
     lines.push('library(ardlflex)');
     lines.push(data === 'ts'
       ? 'ur <- ardlflex_uroot(df, "y", timevar = "date", method = "adf")'
       : 'ur <- ardlflex_uroot(df, "y", timevar = "period", panelvar = "id", method = "cips")');
+    if (shk) lines.push('scr <- ardlflex_shocks(df, var = "x1", timevar = "date", depvar = "y")');
+    if (caus) lines.push('caus <- ardlflex_causality(df, cause = "x1", effect = "y", timevar = "date", lags = 2, dmax = 1)');
 
     let kw = [];
     kw.push(data === 'ts' ? 'timevar = "date"' : 'timevar = "period", panelvar = "id"');
@@ -576,8 +667,20 @@ function buildCmd() {
       if (spat !== 'none') lines.push('mor <- ardlflex_moran(res)');
     }
     if (comb) lines.push('comb <- ardlflex_combined(res, vars = c("x1", "x2"))');
-    lines.push(`fc <- ardlflex_fcast(res, steps = 8, exog = "drift", ci_method = "${ci}")`);
-    lines.push('ardlflex_plot(fc, "fcast", theme = "aer", save = "forecast.png")');
+    if (dec) {
+      lines.push('dec <- ardlflex_decompose(res)');
+      lines.push('dc  <- ardlflex_decouple(res, driver_var = "x1", horizon = 12)');
+    }
+    if (endog) lines.push('ea <- ardlflex_endog(res, var = "x1")');
+    if (rcp !== 'none') {
+      lines.push(`fc <- ardlflex_fcast(res, steps = 75, rcp = "${rcp}", rcp_vars = "x1", rcp_start_year = 2025, ci_method = "${ci}")`);
+    } else {
+      lines.push(`fc <- ardlflex_fcast(res, steps = 8, exog = "drift", ci_method = "${ci}")`);
+    }
+    if (plt === 'coef') lines.push('ardlflex_plot(res, "coef", which = "lr", theme = "aer", save = "fig_coef.pdf")');
+    else if (plt === 'groups' && data === 'panel') lines.push('ardlflex_plot(res, "groups", var = "x1", theme = "aer", save = "fig_groups.pdf")');
+    else if (plt === 'decouple') lines.push('ardlflex_plot(ardlflex_decouple(res, "x1"), "decouple", theme = "nature", save = "fig_decouple.pdf")');
+    else lines.push('ardlflex_plot(fc, "fcast", theme = "aer", save = "forecast.png")');
     lines.push('ardlflex_export(res, fmt = "latex", path = "Table1.tex")');
   }
 
@@ -700,6 +803,48 @@ m3 <- ardlflex(df, "y", c("x1", "x2"), timevar = "period", panelvar = "id", mode
 
 ardlflex_export(list(m1, m2, m3), names = c("(1) DFE", "(2) PMG", "(3) Post-Lasso IV"),
                 fmt = "latex", path = "Table1_Comparison.tex", title = "Panel ARDL Estimates")`
+  },
+  t5: {
+    stata: `* Pre-NARDL shock screening, HNMS causality, Oster OVB, Tapio decoupling & IPCC RCP8.5
+tsset year
+ardlflex_shocks gdp
+ardlflex_causality gdp co2, lags(2) dmax(1)
+ardlflex co2 gdp renewables, lags(1) alags(1) vce(hac nw 4)
+ardlflex_decompose
+ardlflex_decouple, var(gdp) growth(1.0)
+ardlflex_endog, var(gdp)
+ardlflex_rcp, rcp(rcp85) startyear(2025) steps(75)
+ardlflex_coefplot, which(lr) export("fig_coef.pdf, replace")`,
+    python: `# Pre-NARDL shock screening, HNMS causality, Oster OVB, Tapio decoupling & IPCC RCP2.6-8.5 to 2100
+import ardlflex as af
+
+scr  = af.shock_screen(df, var="gdp", timevar="year", depvar="co2")
+caus = af.flex_causality(df, cause="gdp", effect="co2", timevar="year", lags=2, dmax=1)
+res  = af.ARDLFlex("co2", ["gdp", "renewables"], timevar="year", lags=1, alags=1, vce="hac").fit(df)
+dec  = af.decompose_effects(res);          af.plot_decompose(dec, save="fig_decomp.pdf")
+dc   = af.decouple_effect(res, "gdp", 12); af.plot_decouple(dc, save="fig_decouple.pdf")
+ea   = af.endog_audit(res, var="gdp")      # Reverse Causality Ratio + Oster delta*
+rcps = {s: af.forecast(res, steps=75, rcp=s, rcp_vars=["gdp"], rcp_start_year=2025, ci_method="conformal")
+        for s in ("rcp26", "rcp45", "rcp60", "rcp85")}
+af.plot_rcp(rcps, history=(df["year"], df["co2"]), theme="nature", save="fig_rcp_ext.pdf")
+af.plot_coef(res, which="lr", theme="aer", save="fig_coef.pdf")`,
+    r: `# Pre-NARDL shock screening, HNMS causality, Oster OVB, Tapio decoupling & IPCC RCP2.6-8.5 to 2100
+library(ardlflex)
+
+scr  <- ardlflex_shocks(df, var = "gdp", timevar = "year", depvar = "co2")
+caus <- ardlflex_causality(df, cause = "gdp", effect = "co2", timevar = "year", lags = 2, dmax = 1)
+res  <- ardlflex(df, "co2", c("gdp", "renewables"), timevar = "year", lags = 1, alags = 1, vce = "hac")
+dec  <- ardlflex_decompose(res);           ardlflex_plot(dec, "decompose", save = "fig_decomp.pdf")
+dc   <- ardlflex_decouple(res, "gdp", 12); ardlflex_plot(dc, "decouple", save = "fig_decouple.pdf")
+ea   <- ardlflex_endog(res, var = "gdp")
+rcps <- list(
+  rcp26 = ardlflex_fcast(res, steps = 75, rcp = "rcp26", rcp_vars = "gdp", rcp_start_year = 2025, ci_method = "conformal"),
+  rcp45 = ardlflex_fcast(res, steps = 75, rcp = "rcp45", rcp_vars = "gdp", rcp_start_year = 2025, ci_method = "conformal"),
+  rcp60 = ardlflex_fcast(res, steps = 75, rcp = "rcp60", rcp_vars = "gdp", rcp_start_year = 2025, ci_method = "conformal"),
+  rcp85 = ardlflex_fcast(res, steps = 75, rcp = "rcp85", rcp_vars = "gdp", rcp_start_year = 2025, ci_method = "conformal")
+)
+ardlflex_plot(rcps, "rcp", history = list(x = df$year, y = df$co2), theme = "nature", save = "fig_rcp_ext.pdf")
+ardlflex_plot(res, "coef", which = "lr", theme = "aer", save = "fig_coef.pdf")`
   }
 };
 

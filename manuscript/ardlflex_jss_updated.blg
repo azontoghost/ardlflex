@@ -1,0 +1,48 @@
+This is BibTeX, Version 0.99e
+Capacity: max_strings=200000, hash_size=200000, hash_prime=170003
+The top-level auxiliary file: ardlflex_jss_updated.aux
+Reallocating 'name_of_file' (item size: 1) to 8 items.
+The style file: apalike.bst
+Reallocating 'name_of_file' (item size: 1) to 11 items.
+Database file #1: references.bib
+You've used 22 entries,
+            1935 wiz_defined-function locations,
+            616 strings with 7579 characters,
+and the built_in function-call counts, 9250 in all, are:
+= -- 940
+> -- 330
+< -- 14
++ -- 114
+- -- 106
+* -- 840
+:= -- 1571
+add.period$ -- 67
+call.type$ -- 22
+change.case$ -- 162
+chr.to.int$ -- 22
+cite$ -- 22
+duplicate$ -- 321
+empty$ -- 677
+format.name$ -- 146
+if$ -- 1802
+int.to.chr$ -- 1
+int.to.str$ -- 0
+missing$ -- 23
+newline$ -- 113
+num.names$ -- 68
+pop$ -- 112
+preamble$ -- 1
+purify$ -- 162
+quote$ -- 0
+skip$ -- 245
+stack$ -- 0
+substring$ -- 828
+swap$ -- 31
+text.length$ -- 1
+text.prefix$ -- 0
+top$ -- 0
+type$ -- 130
+warning$ -- 0
+while$ -- 88
+width$ -- 0
+write$ -- 291
