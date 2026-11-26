@@ -55,11 +55,11 @@ ardlflex/
 
 In Stata:
 ```stata
-net install ardlflex, from("C:/Users/asuma/.gemini/antigravity/scratch/ardlflex") replace
+net install ardlflex, from("https://ardlflex.vercel.app/") replace
 ```
 Or simply add the folder to your `adopath`:
 ```stata
-adopath ++ "C:/Users/asuma/.gemini/antigravity/scratch/ardlflex"
+adopath ++ "C:/Users/kofy/ardlflex"
 ```
 (Optional: run `do ardlflex_build.do` once to pre-compile `lardlflex.mlib` for instant startup.)
 
@@ -85,7 +85,7 @@ ardlflex_fcast, steps(6) exog(hold) ci_method(analytic)
 ## Running the Unit Test Suite
 
 ```stata
-cd "C:/Users/asuma/.gemini/antigravity/scratch/ardlflex/tests"
+cd "C:/Users/kofy/ardlflex/tests"
 do run_all_tests.do
 ```
 
@@ -94,4 +94,3 @@ do run_all_tests.do
 **Samuel Asumadu Sarkodie, Ph.D., Ph.D.**  
 Independent Researcher  
 Email: asumadusarkodiesamuel@yahoo.com
-
