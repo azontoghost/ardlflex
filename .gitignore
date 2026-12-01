@@ -1,0 +1,11 @@
+# Exclude manuscript and build artifacts
+manuscript/
+*.log
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.Rhistory
+.RData
+.DS_Store
+Thumbs.db

@@ -207,7 +207,7 @@ void _ardlflex_p_xb(string scalar newvar, string scalar tousevar, real scalar is
     breaks    = (st_global("e(breaks)") != "" ? st_matrix("e(breaks_mat)") : J(1, 0, .))
     add_const = (model_type == "ts" ? 1 : 0)
 
-    D = ardlflex_build_design(Y_raw, X_raw, id_raw, t_raw, touse_raw, delta_t,
+    D = ardlflex_build_design(Y_raw, X_raw, id_raw, t_raw, J(N, 1, 1), delta_t,
                               p_lag, q_lags, breaks, breakslope, gapmode,
                               add_const, 0, xnames, yname)
 
@@ -243,6 +243,9 @@ void _ardlflex_p_xb(string scalar newvar, string scalar tousevar, real scalar is
         out_vec = xb
     }
 
+    for (i = 1; i <= D.n_obs; i++) {
+        if (touse_raw[D.touse_idx[i]] == 0) out_vec[i] = .
+    }
     st_store(D.touse_idx, newvar, out_vec)
 }
 

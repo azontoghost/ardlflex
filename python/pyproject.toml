@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ardlflex"
+version = "1.0.0"
+description = "Flexible Unified Time-Series, Panel, Nonlinear, and Spatial ARDL Econometric Package"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "MIT"}
+authors = [
+    {name = "Samuel Asumadu Sarkodie, Ph.D., Ph.D.", email = "asumadusarkodiesamuel@yahoo.com"}
+]
+keywords = ["ARDL", "econometrics", "time-series", "panel-data", "spatial", "PMG", "NARDL", "forecasting", "counterfactual"]
+dependencies = [
+    "numpy>=1.22",
+    "scipy>=1.8",
+    "pandas>=1.4",
+    "matplotlib>=3.5",
+]
+
+[project.urls]
+Homepage = "https://ardlflex.vercel.app"
+
+[tool.setuptools.packages.find]
+include = ["ardlflex*"]

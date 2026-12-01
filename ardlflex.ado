@@ -14,6 +14,8 @@ program define ardlflex, eclass sortpreserve
         exit
     }
 
+    local cmdline `"ardlflex `0'"'
+
     syntax varlist(numeric min=1) [if] [in] [, ///
         Lags(numlist integer >=1 max=1) ///
         ALags(numlist integer >=0) ///
@@ -663,6 +665,8 @@ program define ardlflex, eclass sortpreserve
 
     /* Core metadata macros */
     ereturn local cmd           "ardlflex"
+    ereturn local cmdline       `"`cmdline'"'
+    ereturn local properties    "b V"
     ereturn local predict       "ardlflex_p"
     ereturn local estat_cmd     "ardlflex_estat"
     ereturn local model_type    "`model_type'"
@@ -703,13 +707,30 @@ program define ardlflex, eclass sortpreserve
     }
 
     /* Scalars */
-    ereturn scalar N            = scalar(_ardlflex_N)
+    local k_params = colsof(e(b))
+    local N_sc     = scalar(_ardlflex_N)
+    local rmse_sc  = scalar(_ardlflex_rmse)
+    local rss_sc   = max(`rmse_sc'^2 * `N_sc', 1e-12)
+    local ll_sc    = -0.5 * `N_sc' * (ln(2 * _pi) + 1 + ln(`rss_sc' / `N_sc'))
+    local aic_sc   = -2 * `ll_sc' + 2 * `k_params'
+    local bic_sc   = -2 * `ll_sc' + `k_params' * ln(`N_sc')
+    local r2_sc    = scalar(_ardlflex_r2)
+    local df_r_sc  = max(`N_sc' - `k_params', 1)
+    local r2a_sc   = 1 - (1 - `r2_sc') * (`N_sc' - 1) / `df_r_sc'
+
+    ereturn scalar N            = `N_sc'
     ereturn scalar N_g          = scalar(_ardlflex_N_g)
-    ereturn scalar df_r         = max(scalar(_ardlflex_N) - colsof(e(b)), 1)
+    ereturn scalar k            = `k_params'
+    ereturn scalar df_m         = max(`k_params' - 1, 1)
+    ereturn scalar df_r         = `df_r_sc'
+    ereturn scalar ll           = `ll_sc'
+    ereturn scalar aic          = `aic_sc'
+    ereturn scalar bic          = `bic_sc'
+    ereturn scalar r2_a         = `r2a_sc'
     ereturn scalar lags         = `lags'
     ereturn scalar tdelta       = `tdelta'
-    ereturn scalar r2           = scalar(_ardlflex_r2)
-    ereturn scalar rmse         = scalar(_ardlflex_rmse)
+    ereturn scalar r2           = `r2_sc'
+    ereturn scalar rmse         = `rmse_sc'
     ereturn scalar penalize     = scalar(_ardlflex_lam_used)
     ereturn scalar alpha        = `alpha'
     ereturn scalar n_gaps       = scalar(_ardlflex_n_gaps)
