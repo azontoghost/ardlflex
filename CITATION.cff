@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use ardlflex in your research, please cite it using the metadata below."
+type: software
+title: "ardlflex: A Unified Cross-Language Suite for Regularized, Nonlinear, Instrumental-Variable, and Spatial ARDL Econometrics"
+version: 1.0.0
+date-released: 2026-12-01
+doi: 10.5281/zenodo.24721184
+license: MIT
+repository-code: "https://github.com/azontoghost/ardlflex"
+url: "https://ardlflex.vercel.app"
+authors:
+  - family-names: "Sarkodie"
+    given-names: "Samuel Asumadu"
+    orcid: "https://orcid.org/0000-0001-5035-5983"
+    email: "asumadusarkodiesamuel@yahoo.com"
+keywords:
+  - ARDL
+  - panel econometrics
+  - spatial econometrics
+  - nonlinear ARDL
+  - quantile decomposition
+  - IPCC RCP
+  - Stata
+  - Python
+  - R
