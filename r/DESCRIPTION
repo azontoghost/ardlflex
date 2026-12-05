@@ -1,5 +1,5 @@
 Package: ardlflex
-Title: Flexible Unified Time-Series, Panel, Nonlinear, IV, and Spatial ARDL
+Title: Regularized, Nonlinear, IV, and Spatial ARDL Econometrics
 Version: 1.0.0
 Authors@R: person(
     given = "Samuel Asumadu",
@@ -8,19 +8,22 @@ Authors@R: person(
     email = "asumadusarkodiesamuel@yahoo.com",
     comment = c(ORCID = "0000-0001-5035-5983")
   )
-Description: Unified Time-Series and Panel Autoregressive Distributed Lag (ARDL)
-    econometric framework supporting Dynamic Fixed Effects (DFE), Pooled Mean
-    Group (PMG), Cross-Sectionally Augmented ARDL (CS-ARDL), coordinate-descent
-    Elastic Net lag-elasticity shrinkage with EBIC auto-tuning, gap-safe lag
-    construction, endogenous Sup-Wald structural break detection, multi-threshold
-    quantile-decomposed nonlinear ARDL (QARDL/NARDL) with per-regime AIC/BIC lag
-    selection, Panel 2SLS and Post-Lasso IV, Dynamic Spatial Panel ARDL
-    (SLX/SAR/SDM) with Kelejian-Prucha spatial IVs and Moran's I, Kernel TVP-ARDL,
-    AICc model averaging, exact ECM short-run/long-run and 3-standard combined
-    effects, dynamic conformal/bootstrap forecasting, counterfactual simulation,
-    and policy transmission diagnostics (Rebound, Spillover, Displacement).
+Description: Unified time-series and dynamic panel Autoregressive Distributed
+    Lag (ARDL) and Error-Correction Model (ECM) estimation with zero external
+    dependencies. Supports Dynamic Fixed Effects (DFE), Pooled Mean Group
+    (PMG), Cross-Sectionally Augmented ARDL (CS-ARDL), coordinate-descent
+    Elastic-Net lag shrinkage with Extended Bayesian Information Criterion
+    (EBIC) tuning, gap-safe lag construction, endogenous Sup-Wald structural
+    break detection, multi-threshold quantile-decomposed nonlinear ARDL,
+    within-panel two-stage least squares and Post-Lasso instrumental
+    variables, dynamic spatial panel ARDL with Kelejian-Prucha spatial
+    instruments, Oster omitted-variable bias audits, hybrid omnibus causality,
+    Tapio decoupling, distribution-free conformal forecasting with IPCC RCP
+    pathways, counterfactual simulations, and publication graphics.
 License: MIT + file LICENSE
 Encoding: UTF-8
-URL: https://ardlflex.vercel.app
+URL: https://ardlflex.vercel.app, https://github.com/azontoghost/ardlflex,
+    https://doi.org/10.5281/zenodo.24721184
+BugReports: https://github.com/azontoghost/ardlflex/issues
 Imports: stats, graphics, grDevices, utils
 RoxygenNote: 7.3.1

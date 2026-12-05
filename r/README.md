@@ -5,7 +5,9 @@
 - **Author:** Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
 - **ORCID:** [https://orcid.org/0000-0001-5035-5983](https://orcid.org/0000-0001-5035-5983)
 - **Email:** `asumadusarkodiesamuel@yahoo.com`
-- **Web Hub:** [https://ardlflex.vercel.app](https://ardlflex.vercel.app)
+- **Web Hub:** [https://ardlflex.vercel.app](https://ardlflex.vercel.app) | [https://azontoghost.github.io/ardlflex/](https://azontoghost.github.io/ardlflex/)
+- **Repository:** [https://github.com/azontoghost/ardlflex](https://github.com/azontoghost/ardlflex)
+- **Zenodo DOI:** [https://doi.org/10.5281/zenodo.24721184](https://doi.org/10.5281/zenodo.24721184)
 
 ## Features
 
@@ -15,9 +17,16 @@
 ## Installation
 
 ```r
-# From the local ardlflex-r directory:
-install.packages(".", repos = NULL, type = "source")
+# From CRAN (once listed):
+install.packages("ardlflex")
+
+# Or directly from the project hub (zero external dependencies):
+install.packages("https://ardlflex.vercel.app/dist/ardlflex_1.0.0.tar.gz", repos = NULL, type = "source")
 ```
+
+## Citation
+
+> Sarkodie, S. A. (2026). *ardlflex: A Unified Cross-Language Suite for Regularized, Nonlinear, Instrumental-Variable, and Spatial ARDL Econometrics* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24721184
 
 ## Quick Start
 

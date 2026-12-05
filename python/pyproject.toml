@@ -5,14 +5,43 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ardlflex"
 version = "1.0.0"
-description = "Flexible Unified Time-Series, Panel, Nonlinear, and Spatial ARDL Econometric Package"
+description = "Unified Time-Series, Panel, Nonlinear, IV, and Spatial ARDL Econometric Suite"
 readme = "README.md"
 requires-python = ">=3.9"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Samuel Asumadu Sarkodie, Ph.D., Ph.D.", email = "asumadusarkodiesamuel@yahoo.com"}
 ]
-keywords = ["ARDL", "econometrics", "time-series", "panel-data", "spatial", "PMG", "NARDL", "forecasting", "counterfactual"]
+keywords = [
+    "ARDL",
+    "error-correction",
+    "econometrics",
+    "time-series",
+    "panel-data",
+    "spatial-econometrics",
+    "PMG",
+    "CS-ARDL",
+    "NARDL",
+    "quantile-decomposition",
+    "forecasting",
+    "counterfactual",
+    "IPCC-RCP",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Financial and Insurance Industry",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
 dependencies = [
     "numpy>=1.22",
     "scipy>=1.8",
@@ -22,6 +51,10 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://ardlflex.vercel.app"
+Documentation = "https://azontoghost.github.io/ardlflex/"
+Repository = "https://github.com/azontoghost/ardlflex"
+"Bug Tracker" = "https://github.com/azontoghost/ardlflex/issues"
+"Zenodo Archive" = "https://doi.org/10.5281/zenodo.24721184"
 
 [tool.setuptools.packages.find]
 include = ["ardlflex*"]

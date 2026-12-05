@@ -317,6 +317,7 @@ ardlflex_export <- function(models, names = NULL, fmt = c("markdown", "latex", "
   df <- as.data.frame(mat, stringsAsFactors = FALSE)
 
   if (fmt == "csv") {
+    out_lines <- character(0)
     tc <- textConnection("out_lines", "w", local = TRUE)
     utils::write.csv(df, tc, row.names = FALSE)
     close(tc)
