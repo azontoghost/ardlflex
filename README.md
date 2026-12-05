@@ -51,17 +51,45 @@ ardlflex/
     └── test_fcast_cf.do      # Scenario forecasting & counterfactual tests
 ```
 
-## Installation (Local)
+## Installation
 
-In Stata:
+**Stata 16+ (Official SSC Archive — Recommended):**
 ```stata
-net install ardlflex, from("https://ardlflex.vercel.app/") replace
+ssc install ardlflex, replace
+mata: mata mlib index
 ```
-Or simply add the folder to your `adopath`:
+*Alternative direct Stata install:*
 ```stata
-adopath ++ "C:/Users/kofy/ardlflex"
+net install ardlflex, from("https://ardlflex.vercel.app") replace
 ```
-(Optional: run `do ardlflex_build.do` once to pre-compile `lardlflex.mlib` for instant startup.)
+
+**Python 3.9+:**
+```bash
+pip install https://ardlflex.vercel.app/dist/ardlflex-1.0.0-py3-none-any.whl
+```
+
+**R 4.x (Zero External Dependencies):**
+```r
+install.packages("https://ardlflex.vercel.app/dist/ardlflex_1.0.0.tar.gz", repos = NULL, type = "source")
+```
+
+## Citation
+
+If you use `ardlflex` in published research, please cite the Zenodo archive:
+
+> Sarkodie, S. A. (2026). *ardlflex: A Unified Cross-Language Suite for Regularized, Nonlinear, Instrumental-Variable, and Spatial ARDL Econometrics* (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24721184
+
+```bibtex
+@software{sarkodie2026ardlflex,
+  author    = {Sarkodie, Samuel Asumadu},
+  title     = {ardlflex: A Unified Cross-Language Suite for Regularized, Nonlinear, Instrumental-Variable, and Spatial ARDL Econometrics},
+  version   = {1.0.0},
+  year      = {2026},
+  publisher = {Zenodo},
+  doi       = {10.5281/zenodo.24721184},
+  url       = {https://doi.org/10.5281/zenodo.24721184}
+}
+```
 
 ## Quick-Start Examples
 

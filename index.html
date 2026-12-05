@@ -153,7 +153,7 @@
           </div>
           <button class="btn-copy" onclick="copyText('install-cmd', this)">Copy Install Command</button>
         </div>
-        <pre class="code" id="install-cmd">net install ardlflex, from("https://ardlflex.vercel.app") replace
+        <pre class="code" id="install-cmd">ssc install ardlflex, replace
 mata: mata mlib index
 ardlflex_demo</pre>
       </div>
@@ -432,21 +432,23 @@ ardlflex_demo</pre>
 <section id="cite">
   <div class="container">
     <h2 class="sec-title">Author &amp; Citation</h2>
-    <p class="sec-sub">Developed by <strong>Samuel Asumadu Sarkodie, Ph.D., Ph.D.</strong> (Independent Researcher &bull; <a href="mailto:asumadusarkodiesamuel@yahoo.com">asumadusarkodiesamuel@yahoo.com</a> &bull; ORCID: <a href="https://orcid.org/0000-0001-5035-5983" target="_blank" rel="noopener">0000-0001-5035-5983</a>).</p>
+    <p class="sec-sub">Developed by <strong>Samuel Asumadu Sarkodie, Ph.D., Ph.D.</strong> (Independent Researcher &bull; <a href="mailto:asumadusarkodiesamuel@yahoo.com">asumadusarkodiesamuel@yahoo.com</a> &bull; ORCID: <a href="https://orcid.org/0000-0001-5035-5983" target="_blank" rel="noopener">0000-0001-5035-5983</a> &bull; Zenodo DOI: <a href="https://doi.org/10.5281/zenodo.24721184" target="_blank" rel="noopener">10.5281/zenodo.24721184</a>).</p>
     <div class="cite-grid">
       <div class="cite-box">
         <div class="install-top"><span>BibTeX</span><button class="btn-copy" onclick="copyText('bib-txt', this)">Copy BibTeX</button></div>
         <pre class="code" id="bib-txt">@software{sarkodie2026ardlflex,
   author  = {Sarkodie, Samuel Asumadu},
-  title   = {ardlflex: Flexible Unified Time-Series, Panel, Nonlinear, and Spatial ARDL Suite for Stata, Python, and R},
+  title   = {ardlflex: A Unified Cross-Language Suite for Regularized, Nonlinear, Instrumental-Variable, and Spatial ARDL Econometrics},
   version = {1.0.0},
   year    = {2026},
-  url     = {https://ardlflex.vercel.app}
+  publisher = {Zenodo},
+  doi     = {10.5281/zenodo.24721184},
+  url     = {https://doi.org/10.5281/zenodo.24721184}
 }</pre>
       </div>
       <div class="cite-box">
         <div class="install-top"><span>APA 7th Edition</span><button class="btn-copy" onclick="copyText('apa-txt', this)">Copy APA</button></div>
-        <pre class="code" id="apa-txt">Sarkodie, S. A. (2026). ardlflex: Flexible Unified Time-Series, Panel, Nonlinear, and Spatial ARDL Suite for Stata, Python, and R (Version 1.0.0) [Computer software]. https://ardlflex.vercel.app</pre>
+        <pre class="code" id="apa-txt">Sarkodie, S. A. (2026). ardlflex: A Unified Cross-Language Suite for Regularized, Nonlinear, Instrumental-Variable, and Spatial ARDL Econometrics (Version 1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.24721184</pre>
       </div>
     </div>
   </div>
@@ -455,13 +457,18 @@ ardlflex_demo</pre>
 <footer>
   <div class="foot-inner">
     <div>&copy; 2026 Samuel Asumadu Sarkodie, Ph.D., Ph.D. &mdash; <code>ardlflex</code> for Stata 16+, Python 3.9+, &amp; R 4.x</div>
-    <div>Stata: <code>net install ardlflex, from("https://ardlflex.vercel.app") replace</code> &bull; Python: <code>pip install https://ardlflex.vercel.app/dist/ardlflex-1.0.0-py3-none-any.whl</code> &bull; R: <code>install.packages("https://ardlflex.vercel.app/dist/ardlflex_1.0.0.tar.gz", repos=NULL, type="source")</code></div>
+    <div>Stata (SSC): <code>ssc install ardlflex, replace</code> &bull; Python: <code>pip install https://ardlflex.vercel.app/dist/ardlflex-1.0.0-py3-none-any.whl</code> &bull; R: <code>install.packages("https://ardlflex.vercel.app/dist/ardlflex_1.0.0.tar.gz", repos=NULL, type="source")</code></div>
   </div>
 </footer>
 
 <script>
 const INSTALL_SNIPPETS = {
-  stata: `net install ardlflex, from("https://ardlflex.vercel.app") replace
+  stata: `* Official SSC Archive (Recommended)
+ssc install ardlflex, replace
+
+* Or direct from ardlflex.vercel.app:
+* net install ardlflex, from("https://ardlflex.vercel.app") replace
+
 mata: mata mlib index
 ardlflex_demo`,
   python: `# One-line install directly from ardlflex.vercel.app

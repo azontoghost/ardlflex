@@ -9,6 +9,7 @@ d construction, Pooled Mean Group (PMG) / Dynamic Fixed Effects (DFE) /
 d CS-ARDL panel engines, asymmetric partial-sum pass-through, dynamic
 d multi-step scenario forecasting (ardlflex_fcast), and dynamic policy /
 d no-break counterfactual simulations (ardlflex_cf).
+d Zenodo Permanent Archive DOI: https://doi.org/10.5281/zenodo.24721184
 d
 d KW: ARDL
 d KW: panel data
@@ -19,7 +20,7 @@ d KW: forecasting
 d KW: counterfactual
 d
 d Requires: Stata version 16.0
-d Distribution-Date: 20261125
+d Distribution-Date: 20261205
 d
 d Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D.
 d         Independent Researcher

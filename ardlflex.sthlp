@@ -200,4 +200,18 @@ The following postestimation commands are available after {cmd:ardlflex}:
 {pstd}
 Samuel Asumadu Sarkodie, Ph.D., Ph.D.{break}
 Independent Researcher{break}
-Email: {browse "mailto:asumadusarkodiesamuel@yahoo.com":asumadusarkodiesamuel@yahoo.com}
+ORCID: {browse "https://orcid.org/0000-0001-5035-5983":https://orcid.org/0000-0001-5035-5983}{break}
+Email: {browse "mailto:asumadusarkodiesamuel@yahoo.com":asumadusarkodiesamuel@yahoo.com}{break}
+Repository: {browse "https://github.com/azontoghost/ardlflex":https://github.com/azontoghost/ardlflex}{break}
+Web Hub: {browse "https://ardlflex.vercel.app":https://ardlflex.vercel.app}
+
+
+{marker citation}{...}
+{title:Suggested Citation}
+
+{pstd}
+If you use {cmd:ardlflex} in published research, please cite the archived software release:
+
+{pstd}
+Sarkodie, S. A. (2026). {it:ardlflex: A Unified Cross-Language Suite for Regularized, Nonlinear, Instrumental-Variable, and Spatial ARDL Econometrics} (Version 1.0.0) [Computer software]. Zenodo. {browse "https://doi.org/10.5281/zenodo.24721184":https://doi.org/10.5281/zenodo.24721184}
+
