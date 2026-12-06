@@ -2,12 +2,7 @@
 # Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
 # Email: asumadusarkodiesamuel@yahoo.com
 
-pkg_root <- "C:/Users/asuma/.gemini/antigravity/scratch/ardlflex-r"
-source(file.path(pkg_root, "R", "core.R"))
-source(file.path(pkg_root, "R", "forecast.R"))
-source(file.path(pkg_root, "R", "diagnostics.R"))
-source(file.path(pkg_root, "R", "plotting.R"))
-source(file.path(pkg_root, "R", "advanced.R"))
+library(ardlflex)
 
 assert_true <- function(cond, msg) {
   if (!isTRUE(cond)) stop(paste("ASSERTION FAILED:", msg))
