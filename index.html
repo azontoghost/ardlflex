@@ -457,7 +457,7 @@ ardlflex_demo</pre>
 <footer>
   <div class="foot-inner">
     <div>&copy; 2026 Samuel Asumadu Sarkodie, Ph.D., Ph.D. &mdash; <code>ardlflex</code> for Stata 16+, Python 3.9+, &amp; R 4.x</div>
-    <div>Stata (SSC): <code>ssc install ardlflex, replace</code> &bull; Python: <code>pip install https://ardlflex.vercel.app/dist/ardlflex-1.0.0-py3-none-any.whl</code> &bull; R: <code>install.packages("https://ardlflex.vercel.app/dist/ardlflex_1.0.0.tar.gz", repos=NULL, type="source")</code></div>
+    <div>Stata (SSC): <code>ssc install ardlflex, replace</code> &bull; Python (PyPI): <code>pip install ardlflex</code> &bull; R: <code>install.packages("https://ardlflex.vercel.app/dist/ardlflex_1.0.0.tar.gz", repos=NULL, type="source")</code></div>
   </div>
 </footer>
 
@@ -471,8 +471,8 @@ ssc install ardlflex, replace
 
 mata: mata mlib index
 ardlflex_demo`,
-  python: `# One-line install directly from ardlflex.vercel.app
-pip install https://ardlflex.vercel.app/dist/ardlflex-1.0.0-py3-none-any.whl
+  python: `# Official PyPI Package (Recommended)
+pip install ardlflex
 
 # Verify install
 python -c "import ardlflex as af; print('ardlflex', af.__version__)"`,

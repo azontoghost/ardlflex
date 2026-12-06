@@ -63,7 +63,11 @@ mata: mata mlib index
 net install ardlflex, from("https://ardlflex.vercel.app") replace
 ```
 
-**Python 3.9+:**
+**Python 3.9+ (Official PyPI Package — Recommended):**
+```bash
+pip install ardlflex
+```
+*Alternative direct wheel install:*
 ```bash
 pip install https://ardlflex.vercel.app/dist/ardlflex-1.0.0-py3-none-any.whl
 ```
