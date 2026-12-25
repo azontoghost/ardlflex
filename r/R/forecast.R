@@ -1,5 +1,5 @@
 # Dynamic multi-step forecasting and counterfactual simulation for ardlflex (R)
-# Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
+# Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)
 # Email: asumadusarkodiesamuel@yahoo.com
 
 .extrapolate_exog <- function(X_hist, steps, mode = "hold", scenario = NULL) {

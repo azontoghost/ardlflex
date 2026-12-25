@@ -1,6 +1,6 @@
 """
 ardlflex -- Flexible Unified Time-Series, Panel, Nonlinear & Spatial ARDL Package
-Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
+Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)
 Email: asumadusarkodiesamuel@yahoo.com
 """
 

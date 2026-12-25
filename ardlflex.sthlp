@@ -199,7 +199,7 @@ The following postestimation commands are available after {cmd:ardlflex}:
 
 {pstd}
 Samuel Asumadu Sarkodie, Ph.D., Ph.D.{break}
-Independent Researcher{break}
+El99Link Research and Technologies LTD, Kumasi, Ghana{break}
 ORCID: {browse "https://orcid.org/0000-0001-5035-5983":https://orcid.org/0000-0001-5035-5983}{break}
 Email: {browse "mailto:asumadusarkodiesamuel@yahoo.com":asumadusarkodiesamuel@yahoo.com}{break}
 Repository: {browse "https://github.com/azontoghost/ardlflex":https://github.com/azontoghost/ardlflex}{break}

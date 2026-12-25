@@ -1,6 +1,6 @@
 # Diagnostics, cointegration, spatial, symmetry, combined effects, and policy
 # transmission engines for ardlflex (R)
-# Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
+# Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)
 # Email: asumadusarkodiesamuel@yahoo.com
 
 #' Gap-Safe Unit Root Battery (ADF, Zivot-Andrews, ENET-ADF, Panel Pesaran CIPS)

@@ -1,5 +1,5 @@
 # Core estimation engine for ardlflex (R)
-# Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
+# Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)
 # Email: asumadusarkodiesamuel@yahoo.com
 
 .pinv <- function(A, tol = 1e-10) {

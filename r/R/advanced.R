@@ -6,7 +6,7 @@
 #   5. ardlflex_causality -- Hybrid Nonlinear, Multi-Horizon & ECM Omnibus Causality (HNMS-Causality)
 #   6. ardlflex_shocks    -- Pre-NARDL Large-Shock, Heavy-Tail & Asymmetry Screening Test
 #
-# Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
+# Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)
 # ORCID:  https://orcid.org/0000-0001-5035-5983
 # Email:  asumadusarkodiesamuel@yahoo.com
 

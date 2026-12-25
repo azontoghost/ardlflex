@@ -1,6 +1,6 @@
 """
 Publication-quality graphics (journal themes) and table export for ardlflex (Python).
-Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
+Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)
 Email: asumadusarkodiesamuel@yahoo.com
 """
 

@@ -1,5 +1,5 @@
 *! ardlflex_demo.ado -- 5-Second Interactive End-to-End Showcase for ardlflex
-*! Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher) <asumadusarkodiesamuel@yahoo.com>
+*! Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana) <asumadusarkodiesamuel@yahoo.com>
 *! Version 1.0.0
 
 program define ardlflex_demo
@@ -8,7 +8,7 @@ program define ardlflex_demo
 
     di as txt "{hline 78}"
     di as result "  ardlflex Interactive Showcase (Time-Series Nonlinear + Forecast + Counterfactual)"
-    di as txt "  Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)"
+    di as txt "  Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)"
     di as txt "{hline 78}"
 
     preserve

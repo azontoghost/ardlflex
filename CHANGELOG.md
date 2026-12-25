@@ -1,7 +1,7 @@
 # Changelog — `ardlflex`
 
 ## v1.0.0 (2026-11-24) — Initial Production Release
-**Author:** Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
+**Author:** Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)
 
 ### Core Estimation Engine (`lardlflex.mlib` — 40 Compiled Mata Functions)
 - Unified Time-Series (`tsset`) and Panel (`xtset`) ARDL estimation (OLS, DFE, PMG, CS-ARDL).

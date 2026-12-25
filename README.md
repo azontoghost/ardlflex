@@ -124,5 +124,5 @@ do run_all_tests.do
 ## Author
 
 **Samuel Asumadu Sarkodie, Ph.D., Ph.D.**  
-Independent Researcher  
+El99Link Research and Technologies LTD, Kumasi, Ghana  
 Email: asumadusarkodiesamuel@yahoo.com

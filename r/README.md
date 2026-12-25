@@ -2,7 +2,7 @@
 
 **Flexible Unified Time-Series, Panel, Nonlinear, IV, and Spatial ARDL Econometrics**
 
-- **Author:** Samuel Asumadu Sarkodie, Ph.D., Ph.D. (Independent Researcher)
+- **Author:** Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)
 - **ORCID:** [https://orcid.org/0000-0001-5035-5983](https://orcid.org/0000-0001-5035-5983)
 - **Email:** `asumadusarkodiesamuel@yahoo.com`
 - **Web Hub:** [https://ardlflex.vercel.app](https://ardlflex.vercel.app) | [https://azontoghost.github.io/ardlflex/](https://azontoghost.github.io/ardlflex/)

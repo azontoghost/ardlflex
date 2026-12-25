@@ -87,5 +87,5 @@
 
 {pstd}
 Samuel Asumadu Sarkodie, Ph.D., Ph.D.{break}
-Independent Researcher{break}
+El99Link Research and Technologies LTD, Kumasi, Ghana{break}
 Email: {browse "mailto:asumadusarkodiesamuel@yahoo.com":asumadusarkodiesamuel@yahoo.com}
