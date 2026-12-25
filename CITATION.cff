@@ -5,7 +5,7 @@ title: "ardlflex: A Unified Cross-Language Suite for Regularized, Nonlinear, Ins
 version: 1.0.0
 date-released: 2026-12-01
 doi: 10.5281/zenodo.24721184
-license: MIT
+license: Apache-2.0
 repository-code: "https://github.com/azontoghost/ardlflex"
 url: "https://ardlflex.vercel.app"
 authors:
