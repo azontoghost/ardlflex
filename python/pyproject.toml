@@ -8,7 +8,7 @@ version = "1.0.0"
 description = "Unified Time-Series, Panel, Nonlinear, IV, and Spatial ARDL Econometric Suite"
 readme = "README.md"
 requires-python = ">=3.9"
-license = "MIT"
+license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [
     {name = "Samuel Asumadu Sarkodie, Ph.D., Ph.D.", email = "asumadusarkodiesamuel@yahoo.com"}

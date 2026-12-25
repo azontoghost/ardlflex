@@ -20,7 +20,7 @@ Description: Unified time-series and dynamic panel Autoregressive Distributed
     instruments, Oster omitted-variable bias audits, hybrid omnibus causality,
     Tapio decoupling, distribution-free conformal forecasting with IPCC RCP
     pathways, counterfactual simulations, and publication graphics.
-License: MIT + file LICENSE
+License: Apache-2.0 + file LICENSE
 Encoding: UTF-8
 URL: https://ardlflex.vercel.app, https://github.com/azontoghost/ardlflex,
     https://doi.org/10.5281/zenodo.24721184
