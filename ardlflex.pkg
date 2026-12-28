@@ -20,7 +20,7 @@ d KW: forecasting
 d KW: counterfactual
 d
 d Requires: Stata version 16.0
-d Distribution-Date: 20261205
+d Distribution-Date: 20261228
 d
 d Author: Samuel Asumadu Sarkodie, Ph.D., Ph.D.
 d         El99Link Research and Technologies LTD, Kumasi, Ghana
@@ -34,6 +34,7 @@ f ardlflex_cf.ado
 f ardlflex_estat.ado
 f ardlflex_plot.ado
 f ardlflex_export.ado
+f ardlflex_postlr.ado
 f ardlflex_report.ado
 f ardlflex_demo.ado
 f ardlflex.dlg
