@@ -381,7 +381,8 @@ program define _ardlflex_export_multi
         file write `fh' "Long-Run Parameter"
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
-            file write `fh' " & (`j') `mn'"
+            _ardlflex_fmt_mname "`mn'"
+            file write `fh' " & (`j') `r(label)'"
         }
         file write `fh' " \\" _n "\midrule" _n
 
@@ -476,7 +477,8 @@ program define _ardlflex_export_multi
         file write `fh' "\pard\intbl\f0\fs20\cf1\ql\b Long-Run Parameter\b0\cell"
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
-            file write `fh' "\qc\b (`j') `mn'\b0\cell"
+            _ardlflex_fmt_mname "`mn'"
+            file write `fh' "\qc\b (`j') `r(label)'\b0\cell"
         }
         file write `fh' "\row" _n
 
@@ -573,7 +575,8 @@ program define _ardlflex_export_multi
         else file write `fh' "parameter"
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
-            file write `fh' "`sep'`mn'"
+            _ardlflex_fmt_mname "`mn'"
+            file write `fh' "`sep'`r(label)'"
         }
         if "`format'" == "md" {
             file write `fh' " |" _n "| :---"
@@ -615,4 +618,13 @@ program define _ardlflex_export_multi
     file close `fh'
     capture quietly _estimates unhold `est_orig'
     di as txt "(multi-model comparison table exported to " as res `"`using'"' as txt " in " as res "`format'" as txt " format)"
+end
+
+program define _ardlflex_fmt_mname, rclass
+    args raw
+    local lbl = strtrim(subinstr("`raw'", "_", " ", .))
+    if regexm("`lbl'", "^(.*[A-Za-z])([0-9]+)$") {
+        local lbl = regexs(1) + " " + regexs(2)
+    }
+    return local label "`lbl'"
 end
