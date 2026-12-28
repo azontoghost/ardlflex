@@ -34,6 +34,9 @@ program define ardlflex_postlr, eclass
     /* Capture scalars before ereturn post clears e() */
     local s_N        = e(N)
     local s_N_g      = e(N_g)
+    local s_df_r     = e(df_r)
+    local s_df_m     = e(df_m)
+    local s_k        = e(k)
     local s_r2       = e(r2)
     local s_r2_a     = e(r2_a)
     local s_rmse     = e(rmse)
@@ -160,6 +163,9 @@ program define ardlflex_postlr, eclass
 
     ereturn scalar N        = `s_N'
     if !missing(`s_N_g')      ereturn scalar N_g      = `s_N_g'
+    if !missing(`s_df_r')     ereturn scalar df_r     = `s_df_r'
+    if !missing(`s_df_m')     ereturn scalar df_m     = `s_df_m'
+    ereturn scalar k        = `ktot'
     if !missing(`s_r2')       ereturn scalar r2       = `s_r2'
     if !missing(`s_r2_a')     ereturn scalar r2_a     = `s_r2_a'
     if !missing(`s_rmse')     ereturn scalar rmse     = `s_rmse'

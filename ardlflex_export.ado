@@ -17,7 +17,7 @@ program define ardlflex_export
         exit
     }
 
-    if "`e(cmd)'" != "ardlflex" {
+    if !inlist("`e(cmd)'", "ardlflex", "ardlflex_postlr") {
         di as err "last estimates not found or not from {cmd:ardlflex}"
         exit 301
     }
@@ -25,15 +25,16 @@ program define ardlflex_export
     /* Auto-detect format from file extension if not specified */
     if "`format'" == "" {
         local low_fn = lower(`"`using'"')
-        if regexm("`low_fn'", "\.tex$")      local format "tex"
-        else if regexm("`low_fn'", "\.md$")  local format "md"
-        else if regexm("`low_fn'", "\.csv$") local format "csv"
+        if regexm("`low_fn'", "\.tex$")           local format "tex"
+        else if regexm("`low_fn'", "\.md$")       local format "md"
+        else if regexm("`low_fn'", "\.csv$")      local format "csv"
+        else if regexm("`low_fn'", "\.docx$")     local format "docx"
         else if regexm("`low_fn'", "\.(rtf|doc)$") local format "rtf"
         else local format "tex"
     }
     local format = lower(strtrim("`format'"))
-    if !inlist("`format'", "tex", "md", "csv", "rtf") {
-        di as err "option {cmd:format()} must be {cmd:tex}, {cmd:md}, {cmd:csv}, or {cmd:rtf}"
+    if !inlist("`format'", "tex", "md", "csv", "rtf", "docx") {
+        di as err "option {cmd:format()} must be {cmd:tex}, {cmd:md}, {cmd:csv}, {cmd:rtf}, or {cmd:docx}"
         exit 198
     }
 
@@ -58,7 +59,9 @@ program define ardlflex_export
     }
 
     local fmt "%9.`dec'f"
-    file open `fh' using `"`using'"', write `replace'
+    if "`format'" != "docx" {
+        file open `fh' using `"`using'"', write `replace'
+    }
 
     /* ========================================================================
        FORMAT 1: LaTeX (booktabs publication table)
@@ -287,7 +290,137 @@ program define ardlflex_export
         file write `fh' "\pard\plain\f0\fs18\cf2\sb100\sa120 {\i Notes:} Standard errors in parentheses. {\super ***}{\i p} < 0.01, {\super **}{\i p} < 0.05, {\super *}{\i p} < 0.10. VCE: `e(vce)'; Gap mode: `e(gapmode)'.\par}" _n
     }
 
-    file close `fh'
+    /* ========================================================================
+       FORMAT 5: Native Microsoft Word (.docx via putdocx)
+       ======================================================================== */
+    else if "`format'" == "docx" {
+        /* Collect Panel C diagnostics first so exact row count is known */
+        local ndiag = 0
+        local ++ndiag
+        local dl_`ndiag' "Observations"
+        local dv_`ndiag' = strtrim(string(e(N), "%12.0fc"))
+        if !missing(e(N_g)) & e(N_g) > 1 {
+            local ++ndiag
+            local dl_`ndiag' "Panel Groups"
+            local dv_`ndiag' = strtrim(string(e(N_g), "%12.0fc"))
+        }
+        local ++ndiag
+        local dl_`ndiag' "R-squared / RMSE"
+        local dv_`ndiag' = strtrim(string(e(r2), "%6.4f")) + " / " + strtrim(string(e(rmse), "%6.4f"))
+        if `has_th' == 1 {
+            local ++ndiag
+            local dl_`ndiag' "Bounds Wald F"
+            local dv_`ndiag' = strtrim(string(e(bounds_F), "%9.3f"))
+            local ++ndiag
+            local dl_`ndiag' "Half-Life (periods)"
+            local dv_`ndiag' = strtrim(string(e(halflife), "%8.2f"))
+            local ++ndiag
+            local dl_`ndiag' "Spectral Radius"
+            local dv_`ndiag' = strtrim(string(e(spec_rad), "%8.4f"))
+        }
+        if !missing(e(iv_F)) {
+            local ++ndiag
+            local dl_`ndiag' "Panel IV First-Stage F"
+            local dv_`ndiag' = strtrim(string(e(iv_F), "%9.3f"))
+        }
+        if !missing(e(iv_J)) {
+            local ++ndiag
+            local dl_`ndiag' "Overidentification J (p)"
+            local dv_`ndiag' = strtrim(string(e(iv_J), "%8.3f")) + " (" + strtrim(string(e(iv_Jp), "%5.3f")) + ")"
+        }
+
+        local nrows = 1 + (cond(`has_th' == 1, 2 + `kt', 0)) + (1 + `kb') + (1 + `ndiag')
+
+        capture putdocx clear
+        putdocx begin, pagesize(A4) font("Times New Roman", 10)
+        putdocx paragraph, spacing(after, 6)
+        putdocx text (`"`title'"'), bold font("Times New Roman", 11.5)
+
+        putdocx table tbl = (`nrows', 4), border(all, nil) width(100%)
+
+        /* Header row */
+        local r = 1
+        putdocx table tbl(`r', 1) = ("Parameter"), bold
+        putdocx table tbl(`r', 2) = ("Coef."), bold halign(right)
+        putdocx table tbl(`r', 3) = ("Std. Err."), bold halign(right)
+        putdocx table tbl(`r', 4) = ("p-value"), bold halign(right)
+        putdocx table tbl(`r', .), border(top, single, 14181F, 1.5pt) border(bottom, single, 14181F, 0.75pt)
+
+        /* Panel A */
+        if `has_th' == 1 {
+            local ++r
+            putdocx table tbl(`r', 1) = ("Panel A: Long-Run Equilibrium & Error Correction"), colspan(4) bold italic shading(F4F6F9)
+            putdocx table tbl(`r', 1), border(top, single, B4BCC8, 0.5pt) border(bottom, single, B4BCC8, 0.5pt)
+
+            local ++r
+            _ardlflex_exp_stars `=e(phi)' `=e(phi_se)'
+            local c_s = strtrim(string(e(phi), "`fmt'"))
+            local s_s = strtrim(string(e(phi_se), "`fmt'"))
+            local p_s = strtrim(string(r(pval), "%6.4f"))
+            putdocx table tbl(`r', 1) = ("  EC Speed (" + uchar(966) + ")")
+            putdocx table tbl(`r', 2) = ("`c_s'`r(stars)'"), halign(right)
+            putdocx table tbl(`r', 3) = ("(`s_s')"), halign(right)
+            putdocx table tbl(`r', 4) = ("`p_s'"), halign(right)
+
+            forvalues k = 1/`kt' {
+                local ++r
+                local vn : word `k' of `tnames'
+                local c = `th'[1, `k']
+                local s = `th_se'[1, `k']
+                _ardlflex_exp_stars `c' `s'
+                local c_s = strtrim(string(`c', "`fmt'"))
+                local s_s = strtrim(string(`s', "`fmt'"))
+                local p_s = strtrim(string(r(pval), "%6.4f"))
+                putdocx table tbl(`r', 1) = ("  LR: `vn'")
+                putdocx table tbl(`r', 2) = ("`c_s'`r(stars)'"), halign(right)
+                putdocx table tbl(`r', 3) = ("(`s_s')"), halign(right)
+                putdocx table tbl(`r', 4) = ("`p_s'"), halign(right)
+            }
+        }
+
+        /* Panel B */
+        local ++r
+        putdocx table tbl(`r', 1) = ("Panel B: Short-Run ARDL Dynamics"), colspan(4) bold italic shading(F4F6F9)
+        putdocx table tbl(`r', 1), border(top, single, B4BCC8, 0.5pt) border(bottom, single, B4BCC8, 0.5pt)
+        forvalues j = 1/`kb' {
+            local ++r
+            local vn : word `j' of `bnames'
+            local vn_disp "`vn'"
+            if "`vn'" == "_cons" local vn_disp "Intercept"
+            local c = `b'[1, `j']
+            local s = sqrt(`V'[`j', `j'])
+            _ardlflex_exp_stars `c' `s'
+            local c_s = strtrim(string(`c', "`fmt'"))
+            local s_s = strtrim(string(`s', "`fmt'"))
+            local p_s = strtrim(string(r(pval), "%6.4f"))
+            putdocx table tbl(`r', 1) = ("  `vn_disp'")
+            putdocx table tbl(`r', 2) = ("`c_s'`r(stars)'"), halign(right)
+            putdocx table tbl(`r', 3) = ("(`s_s')"), halign(right)
+            putdocx table tbl(`r', 4) = ("`p_s'"), halign(right)
+        }
+
+        /* Panel C */
+        local ++r
+        putdocx table tbl(`r', 1) = ("Panel C: Error-Correction & Model Diagnostics"), colspan(4) bold italic shading(F4F6F9)
+        putdocx table tbl(`r', 1), border(top, single, B4BCC8, 0.5pt) border(bottom, single, B4BCC8, 0.5pt)
+        forvalues di_i = 1/`ndiag' {
+            local ++r
+            putdocx table tbl(`r', 1) = ("  `dl_`di_i''"), colspan(2)
+            putdocx table tbl(`r', 2) = ("`dv_`di_i''"), colspan(2) halign(right)
+        }
+        putdocx table tbl(`nrows', 1), border(bottom, single, 14181F, 1.5pt)
+        putdocx table tbl(`nrows', 2), border(bottom, single, 14181F, 1.5pt)
+
+        putdocx paragraph, spacing(before, 4)
+        putdocx text ("Notes: "), italic font("Times New Roman", 9)
+        putdocx text ("Standard errors in parentheses. *** p < 0.01, ** p < 0.05, * p < 0.10. VCE: `e(vce)'; Gap mode: `e(gapmode)'."), font("Times New Roman", 9)
+
+        putdocx save `"`using'"', `replace'
+    }
+
+    if "`format'" != "docx" {
+        file close `fh'
+    }
     di as txt "(publication table exported to " as res `"`using'"' as txt " in " as res "`format'" as txt " format)"
 end
 
@@ -325,13 +458,18 @@ program define _ardlflex_export_multi
 
     if "`format'" == "" {
         local low_fn = lower(`"`using'"')
-        if regexm("`low_fn'", "\.tex$")      local format "tex"
-        else if regexm("`low_fn'", "\.md$")  local format "md"
-        else if regexm("`low_fn'", "\.csv$") local format "csv"
+        if regexm("`low_fn'", "\.tex$")           local format "tex"
+        else if regexm("`low_fn'", "\.md$")       local format "md"
+        else if regexm("`low_fn'", "\.csv$")      local format "csv"
+        else if regexm("`low_fn'", "\.docx$")     local format "docx"
         else if regexm("`low_fn'", "\.(rtf|doc)$") local format "rtf"
         else local format "tex"
     }
     local format = lower(strtrim("`format'"))
+    if !inlist("`format'", "tex", "md", "csv", "rtf", "docx") {
+        di as err "option {cmd:format()} must be {cmd:tex}, {cmd:md}, {cmd:csv}, {cmd:rtf}, or {cmd:docx}"
+        exit 198
+    }
     if `"`title'"' == "" local title "ardlflex Multi-Model Comparison Table"
 
     local nmod : word count `namelist'
@@ -367,7 +505,9 @@ program define _ardlflex_export_multi
     local all_lr = strtrim("`all_lr'")
     local fmt "%9.`dec'f"
 
-    file open `fh' using `"`using'"', write `replace'
+    if "`format'" != "docx" {
+        file open `fh' using `"`using'"', write `replace'
+    }
 
     if "`format'" == "tex" {
         local colspec "l"
@@ -568,6 +708,122 @@ program define _ardlflex_export_multi
         file write `fh' "\row" _n
         file write `fh' "\pard\plain\f0\fs18\cf2\sb100\sa120 {\i Notes:} Standard errors in parentheses. {\super ***}{\i p} < 0.01, {\super **}{\i p} < 0.05, {\super *}{\i p} < 0.10.\par}" _n
     }
+    else if "`format'" == "docx" {
+        local nlr : word count `all_lr'
+        local ncols = 1 + `nmod'
+        local nrows = 1 + 2 + (2 * `nlr') + 5
+
+        capture putdocx clear
+        putdocx begin, pagesize(A4) font("Times New Roman", 10)
+        putdocx paragraph, spacing(after, 6)
+        putdocx text (`"`title'"'), bold font("Times New Roman", 11.5)
+
+        putdocx table tbl = (`nrows', `ncols'), border(all, nil) width(100%)
+
+        local r = 1
+        putdocx table tbl(`r', 1) = ("Long-Run Parameter"), bold
+        forvalues j = 1/`nmod' {
+            local mn : word `j' of `namelist'
+            _ardlflex_fmt_mname "`mn'"
+            local col = `j' + 1
+            putdocx table tbl(`r', `col') = ("(`j') `r(label)'"), bold halign(center)
+        }
+        putdocx table tbl(`r', .), border(top, single, 14181F, 1.5pt) border(bottom, single, 14181F, 0.75pt)
+
+        /* EC Speed phi + SE */
+        local ++r
+        putdocx table tbl(`r', 1) = ("EC Speed (" + uchar(966) + ")")
+        forvalues j = 1/`nmod' {
+            _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
+            local c_s = strtrim(string(`m_phi_`j'', "`fmt'"))
+            local col = `j' + 1
+            putdocx table tbl(`r', `col') = ("`c_s'`r(stars)'"), halign(center)
+        }
+        local ++r
+        forvalues j = 1/`nmod' {
+            local s_s = strtrim(string(`m_phis_`j'', "`fmt'"))
+            local col = `j' + 1
+            putdocx table tbl(`r', `col') = ("(`s_s')"), halign(center) font("Times New Roman", 9.5, 64748B)
+        }
+
+        foreach v of local all_lr {
+            local ++r
+            putdocx table tbl(`r', 1) = ("LR: `v'")
+            forvalues j = 1/`nmod' {
+                local col = `j' + 1
+                local cns : colnames `th_`j''
+                local pos : list posof "`v'" in cns
+                if `pos' > 0 {
+                    local c = `th_`j''[1, `pos']
+                    local s = `se_`j''[1, `pos']
+                    _ardlflex_exp_stars `c' `s'
+                    local c_s = strtrim(string(`c', "`fmt'"))
+                    putdocx table tbl(`r', `col') = ("`c_s'`r(stars)'"), halign(center)
+                }
+                else putdocx table tbl(`r', `col') = ("--"), halign(center)
+            }
+            local ++r
+            forvalues j = 1/`nmod' {
+                local col = `j' + 1
+                local cns : colnames `th_`j''
+                local pos : list posof "`v'" in cns
+                if `pos' > 0 {
+                    local s = `se_`j''[1, `pos']
+                    local s_s = strtrim(string(`s', "`fmt'"))
+                    putdocx table tbl(`r', `col') = ("(`s_s')"), halign(center) font("Times New Roman", 9.5, 64748B)
+                }
+            }
+        }
+
+        /* Diagnostics rows */
+        local ++r
+        putdocx table tbl(`r', 1) = ("Observations")
+        forvalues j = 1/`nmod' {
+            local col = `j' + 1
+            local v_s = strtrim(string(`m_N_`j'', "%12.0fc"))
+            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+        }
+        putdocx table tbl(`r', .), border(top, single, 14181F, 0.75pt)
+
+        local ++r
+        putdocx table tbl(`r', 1) = ("R-squared")
+        forvalues j = 1/`nmod' {
+            local col = `j' + 1
+            local v_s = strtrim(string(`m_r2_`j'', "%6.4f"))
+            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+        }
+
+        local ++r
+        putdocx table tbl(`r', 1) = ("Bounds Wald F")
+        forvalues j = 1/`nmod' {
+            local col = `j' + 1
+            local v_s = strtrim(string(`m_bf_`j'', "%8.2f"))
+            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+        }
+
+        local ++r
+        putdocx table tbl(`r', 1) = ("Half-Life (periods)")
+        forvalues j = 1/`nmod' {
+            local col = `j' + 1
+            local v_s = strtrim(string(`m_hl_`j'', "%8.2f"))
+            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+        }
+
+        local ++r
+        putdocx table tbl(`r', 1) = ("Spectral Radius")
+        forvalues j = 1/`nmod' {
+            local col = `j' + 1
+            local v_s = strtrim(string(`m_sr_`j'', "%8.4f"))
+            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+        }
+        putdocx table tbl(`nrows', .), border(bottom, single, 14181F, 1.5pt)
+
+        putdocx paragraph, spacing(before, 4)
+        putdocx text ("Notes: "), italic font("Times New Roman", 9)
+        putdocx text ("Standard errors in parentheses. *** p < 0.01, ** p < 0.05, * p < 0.10."), font("Times New Roman", 9)
+
+        putdocx save `"`using'"', `replace'
+    }
     else {
         /* Markdown / CSV clean comparison table */
         local sep = cond("`format'" == "csv", ",", " | ")
@@ -615,7 +871,9 @@ program define _ardlflex_export_multi
         }
     }
 
-    file close `fh'
+    if "`format'" != "docx" {
+        file close `fh'
+    }
     capture quietly _estimates unhold `est_orig'
     di as txt "(multi-model comparison table exported to " as res `"`using'"' as txt " in " as res "`format'" as txt " format)"
 end
