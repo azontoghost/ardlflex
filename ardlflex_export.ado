@@ -182,65 +182,109 @@ program define ardlflex_export
     }
 
     /* ========================================================================
-       FORMAT 4: Word-Compatible RTF
+       FORMAT 4: Word-Compatible RTF (LaTeX booktabs typography)
        ======================================================================== */
     else if "`format'" == "rtf" {
-        file write `fh' "{\rtf1\ansi\deff0 {\fonttbl {\f0 Times New Roman;}}" _n
-        file write `fh' "\f0\fs22\b `title'\b0\par\par" _n
-        file write `fh' "\trowd\trgaph108\cellx3400\cellx5300\cellx7200\cellx9000" _n
-        file write `fh' "\intbl \b Parameter\b0\cell \b Coef.\b0\cell \b Std. Err.\b0\cell \b p-value\b0\cell\row" _n
+        local rpad "\trkeep\trqc\trpaddl110\trpaddr110\trpaddt65\trpaddb65\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
+        local rtop "\clbrdrt\brdrs\brdrw24\brdrcf1"
+        local rmid "\clbrdrb\brdrs\brdrw12\brdrcf1"
+        local rbot "\clbrdrb\brdrs\brdrw24\brdrcf1"
+        local rsub "\clcbpat3\clbrdrt\brdrs\brdrw8\brdrcf4\clbrdrb\brdrs\brdrw8\brdrcf4"
+
+        file write `fh' "{\rtf1\ansi\deff0\nouicompat" _n
+        file write `fh' "{\fonttbl{\f0\froman\fcharset0 Times New Roman;}}" _n
+        file write `fh' "{\colortbl;\red20\green24\blue31;\red100\green116\blue139;\red244\green246\blue249;\red180\green188\blue200;}" _n
+        file write `fh' "\paperw11906\paperh16838\margl1440\margr1440\margt1440\margb1440" _n
+        file write `fh' "\pard\plain\f0\fs23\b\cf1\keepn\sa120 `title'\b0\par" _n
+
+        /* Header row: heavy top rule + crisp midrule */
+        file write `fh' "\trowd\trgaph108`rpad'`rtop'`rmid'\cellx3600`rtop'`rmid'\cellx5400`rtop'`rmid'\cellx7200`rtop'`rmid'\cellx9000" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\b Parameter\b0\cell\qr\b Coef.\b0\cell\qr\b Std. Err.\b0\cell\qr\b {\i p}-value\b0\cell\row" _n
+
         if `has_th' == 1 {
-            file write `fh' "\trowd\trgaph108\cellx9000" _n
-            file write `fh' "\intbl \b\i Panel A: Long-Run Equilibrium & Error Correction\i0\b0\cell\row" _n
+            file write `fh' "\trowd\trgaph108`rpad'`rsub'\cellx9000" _n
+            file write `fh' "\pard\intbl\f0\fs20\cf1\ql{\b\i Panel A: Long-Run Equilibrium & Error Correction}\cell\row" _n
             _ardlflex_exp_stars `=e(phi)' `=e(phi_se)'
-            file write `fh' "\trowd\trgaph108\cellx3400\cellx5300\cellx7200\cellx9000" _n
-            file write `fh' "\intbl EC Speed (phi)\cell " `fmt' (e(phi)) "`r(stars)'\cell (" `fmt' (e(phi_se)) ")\cell " %6.4f (r(pval)) "\cell\row" _n
+            local c_s = strtrim(string(e(phi), "`fmt'"))
+            local s_s = strtrim(string(e(phi_se), "`fmt'"))
+            local p_s = strtrim(string(r(pval), "%6.4f"))
+            file write `fh' "\trowd\trgaph108`rpad'\cellx3600\cellx5400\cellx7200\cellx9000" _n
+            file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 EC Speed (\u966?)\cell\qr `c_s'`r(rtf_stars)'\cell\qr (`s_s')\cell\qr `p_s'\cell\row" _n
             forvalues k = 1/`kt' {
                 local vn : word `k' of `tnames'
                 local c = `th'[1, `k']
                 local s = `th_se'[1, `k']
                 _ardlflex_exp_stars `c' `s'
-                file write `fh' "\trowd\trgaph108\cellx3400\cellx5300\cellx7200\cellx9000" _n
-                file write `fh' "\intbl LR: `vn'\cell " `fmt' (`c') "`r(stars)'\cell (" `fmt' (`s') ")\cell " %6.4f (r(pval)) "\cell\row" _n
+                local c_s = strtrim(string(`c', "`fmt'"))
+                local s_s = strtrim(string(`s', "`fmt'"))
+                local p_s = strtrim(string(r(pval), "%6.4f"))
+                file write `fh' "\trowd\trgaph108`rpad'\cellx3600\cellx5400\cellx7200\cellx9000" _n
+                file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 LR: `vn'\cell\qr `c_s'`r(rtf_stars)'\cell\qr (`s_s')\cell\qr `p_s'\cell\row" _n
             }
         }
-        file write `fh' "\trowd\trgaph108\cellx9000" _n
-        file write `fh' "\intbl \b\i Panel B: Short-Run ARDL Dynamics\i0\b0\cell\row" _n
+
+        file write `fh' "\trowd\trgaph108`rpad'`rsub'\cellx9000" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql{\b\i Panel B: Short-Run ARDL Dynamics}\cell\row" _n
         forvalues j = 1/`kb' {
             local vn : word `j' of `bnames'
+            local vn_disp "`vn'"
+            if "`vn'" == "_cons" local vn_disp "Intercept"
             local c = `b'[1, `j']
             local s = sqrt(`V'[`j', `j'])
             _ardlflex_exp_stars `c' `s'
-            file write `fh' "\trowd\trgaph108\cellx3400\cellx5300\cellx7200\cellx9000" _n
-            file write `fh' "\intbl `vn'\cell " `fmt' (`c') "`r(stars)'\cell (" `fmt' (`s') ")\cell " %6.4f (r(pval)) "\cell\row" _n
+            local c_s = strtrim(string(`c', "`fmt'"))
+            local s_s = strtrim(string(`s', "`fmt'"))
+            local p_s = strtrim(string(r(pval), "%6.4f"))
+            file write `fh' "\trowd\trgaph108`rpad'\cellx3600\cellx5400\cellx7200\cellx9000" _n
+            file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 `vn_disp'\cell\qr `c_s'`r(rtf_stars)'\cell\qr (`s_s')\cell\qr `p_s'\cell\row" _n
         }
-        file write `fh' "\trowd\trgaph108\cellx9000" _n
-        file write `fh' "\intbl \b\i Panel C: Error-Correction & Model Diagnostics\i0\b0\cell\row" _n
-        file write `fh' "\trowd\trgaph108\cellx3400\cellx9000" _n
-        file write `fh' "\intbl Observations\cell " %9.0fc (e(N)) "\cell\row" _n
+
+        file write `fh' "\trowd\trgaph108`rpad'`rsub'\cellx9000" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql{\b\i Panel C: Error-Correction & Model Diagnostics}\cell\row" _n
+
+        /* Collect diagnostic rows so heavy bottom rule lands cleanly on the very last row */
+        local ndiag = 0
+        local ++ndiag
+        local dl_`ndiag' "Observations"
+        local dv_`ndiag' = strtrim(string(e(N), "%12.0fc"))
         if e(N_g) > 1 {
-            file write `fh' "\trowd\trgaph108\cellx3400\cellx9000" _n
-            file write `fh' "\intbl Panel Groups\cell " %9.0fc (e(N_g)) "\cell\row" _n
+            local ++ndiag
+            local dl_`ndiag' "Panel Groups"
+            local dv_`ndiag' = strtrim(string(e(N_g), "%12.0fc"))
         }
-        file write `fh' "\trowd\trgaph108\cellx3400\cellx9000" _n
-        file write `fh' "\intbl R-squared / RMSE\cell " %6.4f (e(r2)) " / " %6.4f (e(rmse)) "\cell\row" _n
+        local ++ndiag
+        local dl_`ndiag' "R{\super 2} / RMSE"
+        local dv_`ndiag' = strtrim(string(e(r2), "%6.4f")) + " / " + strtrim(string(e(rmse), "%6.4f"))
         if `has_th' == 1 {
-            file write `fh' "\trowd\trgaph108\cellx3400\cellx9000" _n
-            file write `fh' "\intbl Bounds Wald F\cell " %8.3f (e(bounds_F)) "\cell\row" _n
-            file write `fh' "\trowd\trgaph108\cellx3400\cellx9000" _n
-            file write `fh' "\intbl Half-Life (periods)\cell " %6.2f (e(halflife)) "\cell\row" _n
-            file write `fh' "\trowd\trgaph108\cellx3400\cellx9000" _n
-            file write `fh' "\intbl Spectral Radius\cell " %6.4f (e(spec_rad)) "\cell\row" _n
+            local ++ndiag
+            local dl_`ndiag' "Bounds Wald {\i F}"
+            local dv_`ndiag' = strtrim(string(e(bounds_F), "%9.3f"))
+            local ++ndiag
+            local dl_`ndiag' "Half-Life (periods)"
+            local dv_`ndiag' = strtrim(string(e(halflife), "%8.2f"))
+            local ++ndiag
+            local dl_`ndiag' "Spectral Radius"
+            local dv_`ndiag' = strtrim(string(e(spec_rad), "%8.4f"))
         }
         if !missing(e(iv_F)) {
-            file write `fh' "\trowd\trgaph108\cellx3400\cellx9000" _n
-            file write `fh' "\intbl Panel IV First-Stage F\cell " %8.3f (e(iv_F)) "\cell\row" _n
+            local ++ndiag
+            local dl_`ndiag' "Panel IV First-Stage {\i F}"
+            local dv_`ndiag' = strtrim(string(e(iv_F), "%9.3f"))
         }
         if !missing(e(iv_J)) {
-            file write `fh' "\trowd\trgaph108\cellx3400\cellx9000" _n
-            file write `fh' "\intbl Overidentification J (p)\cell " %7.3f (e(iv_J)) " (" %5.3f (e(iv_Jp)) ")\cell\row" _n
+            local ++ndiag
+            local dl_`ndiag' "Overidentification {\i J} ({\i p})"
+            local dv_`ndiag' = strtrim(string(e(iv_J), "%8.3f")) + " (" + strtrim(string(e(iv_Jp), "%5.3f")) + ")"
         }
-        file write `fh' "\par\fs18 Notes: *** p<0.01, ** p<0.05, * p<0.10. VCE: `e(vce)'; Gap mode: `e(gapmode)'.\par}" _n
+
+        forvalues di_i = 1/`ndiag' {
+            local b_edge ""
+            if `di_i' == `ndiag' local b_edge "`rbot'"
+            file write `fh' "\trowd\trgaph108`rpad'`b_edge'\cellx3600`b_edge'\cellx9000" _n
+            file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 `dl_`di_i''\cell\qr `dv_`di_i''\cell\row" _n
+        }
+
+        file write `fh' "\pard\plain\f0\fs18\cf2\sb100\sa120 {\i Notes:} Standard errors in parentheses. {\super ***}{\i p} < 0.01, {\super **}{\i p} < 0.05, {\super *}{\i p} < 0.10. VCE: `e(vce)'; Gap mode: `e(gapmode)'.\par}" _n
     }
 
     file close `fh'
@@ -252,14 +296,25 @@ program define _ardlflex_exp_stars, rclass
     local zv = cond(`s' > 0 & !missing(`s'), `c' / `s', .)
     local pv = cond(!missing(`zv'), 2 * normal(-abs(`zv')), .)
     local st ""
+    local rtf_st ""
     if !missing(`pv') {
-        if `pv' < 0.01      local st "***"
-        else if `pv' < 0.05 local st "**"
-        else if `pv' < 0.10 local st "*"
+        if `pv' < 0.01 {
+            local st "***"
+            local rtf_st "{\super ***}"
+        }
+        else if `pv' < 0.05 {
+            local st "**"
+            local rtf_st "{\super **}"
+        }
+        else if `pv' < 0.10 {
+            local st "*"
+            local rtf_st "{\super *}"
+        }
     }
-    return scalar z     = `zv'
-    return scalar pval  = `pv'
-    return local  stars "`st'"
+    return scalar z         = `zv'
+    return scalar pval      = `pv'
+    return local  stars     "`st'"
+    return local  rtf_stars "`rtf_st'"
 end
 
 /* ============================================================================
@@ -387,40 +442,64 @@ program define _ardlflex_export_multi
     else if "`format'" == "rtf" {
         local c0 = 3200
         local cw = 1800
-        local rdef "\trowd\trgaph108\cellx`c0'"
+        local rpad_c "\trkeep\trqc\trpaddl100\trpaddr100\trpaddt65\trpaddb20\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
+        local rpad_s "\trkeep\trqc\trpaddl100\trpaddr100\trpaddt15\trpaddb65\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
+        local rpad_d "\trkeep\trqc\trpaddl100\trpaddr100\trpaddt55\trpaddb55\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
+        local rtop "\clbrdrt\brdrs\brdrw24\brdrcf1"
+        local rmid "\clbrdrb\brdrs\brdrw12\brdrcf1"
+        local rmid_t "\clbrdrt\brdrs\brdrw10\brdrcf1"
+        local rbot "\clbrdrb\brdrs\brdrw24\brdrcf1"
+
+        local rdef_hdr "\trowd\trgaph108`rpad_d'`rtop'`rmid'\cellx`c0'"
+        local rdef_c   "\trowd\trgaph108`rpad_c'\cellx`c0'"
+        local rdef_s   "\trowd\trgaph108`rpad_s'\cellx`c0'"
+        local rdef_dt  "\trowd\trgaph108`rpad_d'`rmid_t'\cellx`c0'"
+        local rdef_d   "\trowd\trgaph108`rpad_d'\cellx`c0'"
+        local rdef_db  "\trowd\trgaph108`rpad_d'`rbot'\cellx`c0'"
         forvalues j = 1/`nmod' {
             local cx = `c0' + `j' * `cw'
-            local rdef "`rdef'\cellx`cx'"
+            local rdef_hdr "`rdef_hdr'`rtop'`rmid'\cellx`cx'"
+            local rdef_c   "`rdef_c'\cellx`cx'"
+            local rdef_s   "`rdef_s'\cellx`cx'"
+            local rdef_dt  "`rdef_dt'`rmid_t'\cellx`cx'"
+            local rdef_d   "`rdef_d'\cellx`cx'"
+            local rdef_db  "`rdef_db'`rbot'\cellx`cx'"
         }
 
-        file write `fh' "{\rtf1\ansi\deff0 {\fonttbl {\f0 Times New Roman;}}" _n
-        file write `fh' "\f0\fs22\b `title'\b0\par\par" _n
-        file write `fh' "`rdef'" _n
-        file write `fh' "\intbl \b Long-Run Parameter\b0\cell"
+        file write `fh' "{\rtf1\ansi\deff0\nouicompat" _n
+        file write `fh' "{\fonttbl{\f0\froman\fcharset0 Times New Roman;}}" _n
+        file write `fh' "{\colortbl;\red20\green24\blue31;\red100\green116\blue139;\red244\green246\blue249;\red180\green188\blue200;}" _n
+        file write `fh' "\paperw11906\paperh16838\margl1440\margr1440\margt1440\margb1440" _n
+        file write `fh' "\pard\plain\f0\fs23\b\cf1\keepn\sa120 `title'\b0\par" _n
+
+        file write `fh' "`rdef_hdr'" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\b Long-Run Parameter\b0\cell"
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
-            file write `fh' " \b (`j') `mn'\b0\cell"
+            file write `fh' "\qc\b (`j') `mn'\b0\cell"
         }
         file write `fh' "\row" _n
 
         /* EC Speed phi + SE */
-        file write `fh' "`rdef'" _n
-        file write `fh' "\intbl EC Speed (phi)\cell"
+        file write `fh' "`rdef_c'" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql EC Speed (\u966?)\cell"
         forvalues j = 1/`nmod' {
             _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
-            file write `fh' " " `fmt' (`m_phi_`j'') "`r(stars)'\cell"
+            local c_s = strtrim(string(`m_phi_`j'', "`fmt'"))
+            file write `fh' "\qc `c_s'`r(rtf_stars)'\cell"
         }
         file write `fh' "\row" _n
-        file write `fh' "`rdef'" _n
-        file write `fh' "\intbl \cell"
+        file write `fh' "`rdef_s'" _n
+        file write `fh' "\pard\intbl\f0\fs19\cf2\ql\cell"
         forvalues j = 1/`nmod' {
-            file write `fh' " (" `fmt' (`m_phis_`j'') ")\cell"
+            local s_s = strtrim(string(`m_phis_`j'', "`fmt'"))
+            file write `fh' "\qc (`s_s')\cell"
         }
         file write `fh' "\row" _n
 
         foreach v of local all_lr {
-            file write `fh' "`rdef'" _n
-            file write `fh' "\intbl LR: `v'\cell"
+            file write `fh' "`rdef_c'" _n
+            file write `fh' "\pard\intbl\f0\fs20\cf1\ql LR: `v'\cell"
             forvalues j = 1/`nmod' {
                 local cns : colnames `th_`j''
                 local pos : list posof "`v'" in cns
@@ -428,57 +507,64 @@ program define _ardlflex_export_multi
                     local c = `th_`j''[1, `pos']
                     local s = `se_`j''[1, `pos']
                     _ardlflex_exp_stars `c' `s'
-                    file write `fh' " " `fmt' (`c') "`r(stars)'\cell"
+                    local c_s = strtrim(string(`c', "`fmt'"))
+                    file write `fh' "\qc `c_s'`r(rtf_stars)'\cell"
                 }
-                else file write `fh' " --\cell"
+                else file write `fh' "\qc --\cell"
             }
             file write `fh' "\row" _n
-            file write `fh' "`rdef'" _n
-            file write `fh' "\intbl \cell"
+            file write `fh' "`rdef_s'" _n
+            file write `fh' "\pard\intbl\f0\fs19\cf2\ql\cell"
             forvalues j = 1/`nmod' {
                 local cns : colnames `th_`j''
                 local pos : list posof "`v'" in cns
                 if `pos' > 0 {
                     local s = `se_`j''[1, `pos']
-                    file write `fh' " (" `fmt' (`s') ")\cell"
+                    local s_s = strtrim(string(`s', "`fmt'"))
+                    file write `fh' "\qc (`s_s')\cell"
                 }
-                else file write `fh' " \cell"
+                else file write `fh' "\qc\cell"
             }
             file write `fh' "\row" _n
         }
 
-        /* Diagnostics rows */
-        file write `fh' "`rdef'" _n
-        file write `fh' "\intbl \b Observations\b0\cell"
+        /* Diagnostics rows with midrule above and heavy bottom rule on final row */
+        file write `fh' "`rdef_dt'" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql Observations\cell"
         forvalues j = 1/`nmod' {
-            file write `fh' " " %9.0fc (`m_N_`j'') "\cell"
+            local v_s = strtrim(string(`m_N_`j'', "%12.0fc"))
+            file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
-        file write `fh' "`rdef'" _n
-        file write `fh' "\intbl \b R-squared\b0\cell"
+        file write `fh' "`rdef_d'" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql R{\super 2}\cell"
         forvalues j = 1/`nmod' {
-            file write `fh' " " %6.4f (`m_r2_`j'') "\cell"
+            local v_s = strtrim(string(`m_r2_`j'', "%6.4f"))
+            file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
-        file write `fh' "`rdef'" _n
-        file write `fh' "\intbl \b Bounds F\b0\cell"
+        file write `fh' "`rdef_d'" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql Bounds Wald {\i F}\cell"
         forvalues j = 1/`nmod' {
-            file write `fh' " " %7.2f (`m_bf_`j'') "\cell"
+            local v_s = strtrim(string(`m_bf_`j'', "%8.2f"))
+            file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
-        file write `fh' "`rdef'" _n
-        file write `fh' "\intbl \b Half-Life (periods)\b0\cell"
+        file write `fh' "`rdef_d'" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql Half-Life (periods)\cell"
         forvalues j = 1/`nmod' {
-            file write `fh' " " %6.2f (`m_hl_`j'') "\cell"
+            local v_s = strtrim(string(`m_hl_`j'', "%8.2f"))
+            file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
-        file write `fh' "`rdef'" _n
-        file write `fh' "\intbl \b Spectral Radius\b0\cell"
+        file write `fh' "`rdef_db'" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql Spectral Radius\cell"
         forvalues j = 1/`nmod' {
-            file write `fh' " " %6.4f (`m_sr_`j'') "\cell"
+            local v_s = strtrim(string(`m_sr_`j'', "%8.4f"))
+            file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
-        file write `fh' "\par\fs18 Notes: *** p<0.01, ** p<0.05, * p<0.10.\par}" _n
+        file write `fh' "\pard\plain\f0\fs18\cf2\sb100\sa120 {\i Notes:} Standard errors in parentheses. {\super ***}{\i p} < 0.01, {\super **}{\i p} < 0.05, {\super *}{\i p} < 0.10.\par}" _n
     }
     else {
         /* Markdown / CSV clean comparison table */
