@@ -9,11 +9,17 @@ program define ardlflex_export
         Format(string) ///
         Title(string) ///
         Dec(integer 4) ///
-        REPlace ]
+        REPlace ///
+        APPend ]
+
+    if "`replace'" != "" & "`append'" != "" {
+        di as err "options {cmd:replace} and {cmd:append} may not be combined"
+        exit 198
+    }
 
     /* Multi-model side-by-side comparison mode if namelist is provided */
     if "`namelist'" != "" {
-        _ardlflex_export_multi `namelist' using `"`using'"', format(`format') title(`"`title'"') dec(`dec') `replace'
+        _ardlflex_export_multi `namelist' using `"`using'"', format(`format') title(`"`title'"') dec(`dec') `replace' `append'
         exit
     }
 
@@ -35,6 +41,11 @@ program define ardlflex_export
     local format = lower(strtrim("`format'"))
     if !inlist("`format'", "tex", "md", "csv", "rtf", "docx") {
         di as err "option {cmd:format()} must be {cmd:tex}, {cmd:md}, {cmd:csv}, {cmd:rtf}, or {cmd:docx}"
+        exit 198
+    }
+
+    if "`format'" == "rtf" & "`append'" != "" {
+        di as err "option {cmd:append} is not supported for .rtf/.doc files; use {cmd:.docx} (native Word) with {cmd:append} or {cmd:ardlflex_export m1 m2 using ...} for side-by-side comparison"
         exit 198
     }
 
@@ -60,7 +71,10 @@ program define ardlflex_export
 
     local fmt "%9.`dec'f"
     if "`format'" != "docx" {
-        file open `fh' using `"`using'"', write `replace'
+        file open `fh' using `"`using'"', write `replace' `append'
+        if "`append'" != "" {
+            file write `fh' _n
+        }
     }
 
     /* ========================================================================
@@ -333,7 +347,12 @@ program define ardlflex_export
 
         capture putdocx clear
         putdocx begin, pagesize(A4) font("Times New Roman", 10)
-        putdocx paragraph, spacing(after, 6)
+        if "`append'" != "" {
+            putdocx paragraph, spacing(before, 14) spacing(after, 6)
+        }
+        else {
+            putdocx paragraph, spacing(after, 6)
+        }
         putdocx text (`"`title'"'), bold font("Times New Roman", 11.5)
 
         putdocx table tbl = (`nrows', 4), border(all, nil) width(100%)
@@ -415,7 +434,7 @@ program define ardlflex_export
         putdocx text ("Notes: "), italic font("Times New Roman", 9)
         putdocx text ("Standard errors in parentheses. *** p < 0.01, ** p < 0.05, * p < 0.10. VCE: `e(vce)'; Gap mode: `e(gapmode)'."), font("Times New Roman", 9)
 
-        putdocx save `"`using'"', `replace'
+        putdocx save `"`using'"', `replace' `append'
     }
 
     if "`format'" != "docx" {
@@ -454,7 +473,12 @@ end
    MULTI-MODEL SIDE-BY-SIDE COMPARISON TABLE EXPORTER (LaTeX / MD / CSV / RTF)
    ============================================================================ */
 program define _ardlflex_export_multi
-    syntax namelist using/ [, Format(string) Title(string) Dec(integer 4) REPlace]
+    syntax namelist using/ [, Format(string) Title(string) Dec(integer 4) REPlace APPend]
+
+    if "`replace'" != "" & "`append'" != "" {
+        di as err "options {cmd:replace} and {cmd:append} may not be combined"
+        exit 198
+    }
 
     if "`format'" == "" {
         local low_fn = lower(`"`using'"')
@@ -468,6 +492,10 @@ program define _ardlflex_export_multi
     local format = lower(strtrim("`format'"))
     if !inlist("`format'", "tex", "md", "csv", "rtf", "docx") {
         di as err "option {cmd:format()} must be {cmd:tex}, {cmd:md}, {cmd:csv}, {cmd:rtf}, or {cmd:docx}"
+        exit 198
+    }
+    if "`format'" == "rtf" & "`append'" != "" {
+        di as err "option {cmd:append} is not supported for .rtf/.doc files; use {cmd:.docx} (native Word) with {cmd:append} or {cmd:replace}"
         exit 198
     }
     if `"`title'"' == "" local title "ardlflex Multi-Model Comparison Table"
@@ -506,7 +534,10 @@ program define _ardlflex_export_multi
     local fmt "%9.`dec'f"
 
     if "`format'" != "docx" {
-        file open `fh' using `"`using'"', write `replace'
+        file open `fh' using `"`using'"', write `replace' `append'
+        if "`append'" != "" {
+            file write `fh' _n
+        }
     }
 
     if "`format'" == "tex" {
@@ -715,7 +746,12 @@ program define _ardlflex_export_multi
 
         capture putdocx clear
         putdocx begin, pagesize(A4) font("Times New Roman", 10)
-        putdocx paragraph, spacing(after, 6)
+        if "`append'" != "" {
+            putdocx paragraph, spacing(before, 14) spacing(after, 6)
+        }
+        else {
+            putdocx paragraph, spacing(after, 6)
+        }
         putdocx text (`"`title'"'), bold font("Times New Roman", 11.5)
 
         putdocx table tbl = (`nrows', `ncols'), border(all, nil) width(100%)
@@ -822,7 +858,7 @@ program define _ardlflex_export_multi
         putdocx text ("Notes: "), italic font("Times New Roman", 9)
         putdocx text ("Standard errors in parentheses. *** p < 0.01, ** p < 0.05, * p < 0.10."), font("Times New Roman", 9)
 
-        putdocx save `"`using'"', `replace'
+        putdocx save `"`using'"', `replace' `append'
     }
     else {
         /* Markdown / CSV clean comparison table */
