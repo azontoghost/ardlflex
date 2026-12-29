@@ -1,4 +1,4 @@
-*! generate_gallery.do -- Renders 6 publication-quality Stata 17 MP PNG figures for ardlflex.vercel.app
+*! generate_gallery.do -- Renders 6 publication-quality Stata 17 MP PNG figures for ardlflex.el99link.com
 version 16.0
 clear all
 set more off

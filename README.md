@@ -60,7 +60,7 @@ mata: mata mlib index
 ```
 *Alternative direct Stata install:*
 ```stata
-net install ardlflex, from("https://ardlflex.vercel.app") replace
+net install ardlflex, from("https://ardlflex.el99link.com") replace
 ```
 
 **Python 3.9+ (Official PyPI Package — Recommended):**
@@ -69,12 +69,12 @@ pip install ardlflex
 ```
 *Alternative direct wheel install:*
 ```bash
-pip install https://ardlflex.vercel.app/dist/ardlflex-1.0.0-py3-none-any.whl
+pip install https://ardlflex.el99link.com/dist/ardlflex-1.0.0-py3-none-any.whl
 ```
 
 **R 4.x (Zero External Dependencies):**
 ```r
-install.packages("https://ardlflex.vercel.app/dist/ardlflex_1.0.0.tar.gz", repos = NULL, type = "source")
+install.packages("https://ardlflex.el99link.com/dist/ardlflex_1.0.0.tar.gz", repos = NULL, type = "source")
 ```
 
 ## Citation
@@ -125,4 +125,4 @@ do run_all_tests.do
 
 **Samuel Asumadu Sarkodie, Ph.D., Ph.D.**  
 El99Link Research and Technologies LTD, Kumasi, Ghana  
-Email: asumadusarkodiesamuel@yahoo.com
+Email: samuel.sarkodie@el99link.com

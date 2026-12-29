@@ -4,8 +4,8 @@
 
 - **Author:** Samuel Asumadu Sarkodie, Ph.D., Ph.D. (El99Link Research and Technologies LTD, Kumasi, Ghana)
 - **ORCID:** [https://orcid.org/0000-0001-5035-5983](https://orcid.org/0000-0001-5035-5983)
-- **Email:** `asumadusarkodiesamuel@yahoo.com`
-- **Web Hub:** [https://ardlflex.vercel.app](https://ardlflex.vercel.app) | [https://azontoghost.github.io/ardlflex/](https://azontoghost.github.io/ardlflex/)
+- **Email:** `samuel.sarkodie@el99link.com`
+- **Web Hub:** [https://ardlflex.el99link.com](https://ardlflex.el99link.com) | [https://azontoghost.github.io/ardlflex/](https://azontoghost.github.io/ardlflex/)
 - **Repository:** [https://github.com/azontoghost/ardlflex](https://github.com/azontoghost/ardlflex)
 - **Zenodo DOI:** [https://doi.org/10.5281/zenodo.24721184](https://doi.org/10.5281/zenodo.24721184)
 
@@ -28,7 +28,7 @@ pip install ardlflex
 Or directly from the project hub:
 
 ```bash
-pip install https://ardlflex.vercel.app/dist/ardlflex-1.0.0-py3-none-any.whl
+pip install https://ardlflex.el99link.com/dist/ardlflex-1.0.0-py3-none-any.whl
 ```
 
 ## Citation

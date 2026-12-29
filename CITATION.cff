@@ -7,12 +7,12 @@ date-released: 2026-12-01
 doi: 10.5281/zenodo.24721184
 license: Apache-2.0
 repository-code: "https://github.com/azontoghost/ardlflex"
-url: "https://ardlflex.vercel.app"
+url: "https://ardlflex.el99link.com"
 authors:
   - family-names: "Sarkodie"
     given-names: "Samuel Asumadu"
     orcid: "https://orcid.org/0000-0001-5035-5983"
-    email: "asumadusarkodiesamuel@yahoo.com"
+    email: "samuel.sarkodie@el99link.com"
 keywords:
   - ARDL
   - panel econometrics

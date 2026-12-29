@@ -203,7 +203,7 @@ El99Link Research and Technologies LTD, Kumasi, Ghana{break}
 ORCID: {browse "https://orcid.org/0000-0001-5035-5983":https://orcid.org/0000-0001-5035-5983}{break}
 Email: {browse "mailto:asumadusarkodiesamuel@yahoo.com":asumadusarkodiesamuel@yahoo.com}{break}
 Repository: {browse "https://github.com/azontoghost/ardlflex":https://github.com/azontoghost/ardlflex}{break}
-Web Hub: {browse "https://ardlflex.vercel.app":https://ardlflex.vercel.app}
+Web Hub: {browse "https://ardlflex.el99link.com":https://ardlflex.el99link.com}
 
 
 {marker citation}{...}

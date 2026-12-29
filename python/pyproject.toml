@@ -11,7 +11,7 @@ requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 authors = [
-    {name = "Samuel Asumadu Sarkodie, Ph.D., Ph.D.", email = "asumadusarkodiesamuel@yahoo.com"}
+    {name = "Samuel Asumadu Sarkodie, Ph.D., Ph.D.", email = "samuel.sarkodie@el99link.com"}
 ]
 keywords = [
     "ARDL",
@@ -50,7 +50,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://ardlflex.vercel.app"
+Homepage = "https://ardlflex.el99link.com"
 Documentation = "https://azontoghost.github.io/ardlflex/"
 Repository = "https://github.com/azontoghost/ardlflex"
 "Bug Tracker" = "https://github.com/azontoghost/ardlflex/issues"

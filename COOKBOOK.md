@@ -2,7 +2,7 @@
 
 **Author:** Samuel Asumadu Sarkodie, Ph.D., Ph.D.  
 **ORCID:** [https://orcid.org/0000-0001-5035-5983](https://orcid.org/0000-0001-5035-5983)  
-**Web Hub:** [https://ardlflex.vercel.app](https://ardlflex.vercel.app)
+**Web Hub:** [https://ardlflex.el99link.com](https://ardlflex.el99link.com)
 
 > **How to use this cookbook:** Every module below is designed so a researcher with minimal prior econometric background can run it immediately. Each section gives: **(1) When to use it**, **(2) Copy-paste code in Stata, Python, and R**, and **(3) Plain-English guide to reading the output**.
 

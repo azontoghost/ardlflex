@@ -22,7 +22,7 @@ Description: Unified time-series and dynamic panel Autoregressive Distributed
     pathways, counterfactual simulations, and publication graphics.
 License: Apache-2.0 + file LICENSE
 Encoding: UTF-8
-URL: https://ardlflex.vercel.app, https://github.com/azontoghost/ardlflex,
+URL: https://ardlflex.el99link.com, https://github.com/azontoghost/ardlflex,
     https://doi.org/10.5281/zenodo.24721184
 BugReports: https://github.com/azontoghost/ardlflex/issues
 Imports: stats, graphics, grDevices, utils
