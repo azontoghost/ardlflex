@@ -35,7 +35,8 @@ program define ardlflex_plot
         Title(string) ///
         SAVing(string) ///
         EXPort(string) ///
-        Name(string) ]
+        Name(string) ///
+        NODRaw ]
 
     local ptype = lower(strtrim("`type'"))
     if !inlist("`ptype'", "multiplier", "asymmetry", "fcast", "cf", "tvp", "fit") & ///
@@ -53,6 +54,8 @@ program define ardlflex_plot
 
     local gname_opt ""
     if "`name'" != "" local gname_opt "name(`name', replace)"
+    local gnodraw_opt ""
+    if "`nodraw'" != "" local gnodraw_opt "nodraw"
     local gsave_opt ""
     if `"`saving'"' != "" local gsave_opt `"saving(`saving')"'
 
@@ -123,7 +126,7 @@ program define ardlflex_plot
             title(`"`title'"', size(medsmall) color(black)) ///
             subtitle("Dashed line: Long-run equilibrium multiplier = `: di %6.3f `lr_val''", size(vsmall) color(gs5)) ///
             legend(order(1 "Period Impulse" 2 "Cumulative Multiplier") rows(1) region(lcolor(none) fcolor(none)) size(small)) ///
-            `g_common' `gname_opt' `gsave_opt'
+            `g_common' `gname_opt' `gnodraw_opt' `gsave_opt'
         restore
     }
 
@@ -168,7 +171,7 @@ program define ardlflex_plot
             title(`"`title'"', size(medsmall) color(black)) ///
             subtitle("Shaded band highlights asymmetric pass-through gap (positive vs. negative shock)", size(vsmall) color(gs5)) ///
             legend(order(2 "Positive Shock (+)" 3 "Negative Shock (-)" 1 "Asymmetry Gap") rows(1) region(lcolor(none) fcolor(none)) size(small)) ///
-            `g_common' `gname_opt' `gsave_opt'
+            `g_common' `gname_opt' `gnodraw_opt' `gsave_opt'
         restore
     }
 
@@ -260,7 +263,7 @@ program define ardlflex_plot
             title(`"`title'"', size(medsmall) color(black)) ///
             subtitle("Exogenous rule: `exog' | Shaded bands: 50%, 80%, and 95% intervals", size(vsmall) color(gs5)) ///
             legend(order(4 "Actual" 5 "Forecast" 3 "50% CI" 2 "80% CI" 1 "95% CI") rows(1) region(lcolor(none) fcolor(none)) size(vsmall)) ///
-            `g_common' `gname_opt' `gsave_opt'
+            `g_common' `gname_opt' `gnodraw_opt' `gsave_opt'
         restore
     }
 
@@ -331,7 +334,7 @@ program define ardlflex_plot
 
         graph combine `g_top' `g_bot', cols(1) ///
             title(`"`title'"', size(medsmall) color(black)) ///
-            graphregion(color(white)) `gname_opt' `gsave_opt'
+            graphregion(color(white)) `gname_opt' `gnodraw_opt' `gsave_opt'
         graph drop `g_top' `g_bot'
         restore
     }
@@ -375,7 +378,7 @@ program define ardlflex_plot
             ytitle("Long-Run Elasticity theta(t)", size(small)) ///
             title(`"`title'"', size(medsmall) color(black)) ///
             subtitle("Gaussian kernel (bw = `: di %5.3f e(tvp_bw)') | Dashed line: Constant-parameter LR = `: di %6.3f `lr_const''", size(vsmall) color(gs5)) ///
-            `g_common' `gname_opt' `gsave_opt'
+            `g_common' `gname_opt' `gnodraw_opt' `gsave_opt'
         restore
     }
 
@@ -425,7 +428,7 @@ program define ardlflex_plot
 
         graph combine `g_fit' `g_ect', cols(1) ///
             title(`"`title'"', size(medsmall) color(black)) ///
-            graphregion(color(white)) `gname_opt' `gsave_opt'
+            graphregion(color(white)) `gname_opt' `gnodraw_opt' `gsave_opt'
         graph drop `g_fit' `g_ect'
         restore
     }
@@ -483,7 +486,7 @@ program define ardlflex_plot
 
         graph combine `g_c1' `g_c2', cols(1) ///
             title(`"`title'"', size(medsmall) color(black)) ///
-            graphregion(color(white)) `gname_opt' `gsave_opt'
+            graphregion(color(white)) `gname_opt' `gnodraw_opt' `gsave_opt'
         graph drop `g_c1' `g_c2'
         restore
     }
@@ -523,7 +526,7 @@ program define ardlflex_plot
             title(`"`title'"', size(medsmall) color(black)) ///
             subtitle("0% = Super-Conservation threshold | 100% = Backfire / Jevons Paradox threshold", size(vsmall) color(gs5)) ///
             legend(order(2 "Rebound (%)" 1 "`level'% MC CI") rows(1) region(lcolor(none) fcolor(none)) size(small)) ///
-            `g_common' `gname_opt' `gsave_opt'
+            `g_common' `gname_opt' `gnodraw_opt' `gsave_opt'
         restore
     }
 
@@ -563,7 +566,7 @@ program define ardlflex_plot
             ytitle("Cumulative Effect on `depvar'", size(small)) ///
             title(`"`title'"', size(medsmall) color(black)) ///
             legend(order(1 "Direct (Own-Unit)" 2 "Indirect (Spillover)" 3 "Total Effect") rows(1) region(lcolor(none) fcolor(none)) size(small)) ///
-            `g_common' `gname_opt' `gsave_opt'
+            `g_common' `gname_opt' `gnodraw_opt' `gsave_opt'
         restore
     }
 
@@ -605,7 +608,7 @@ program define ardlflex_plot
             title(`"`title'"', size(medsmall) color(black)) ///
             subtitle("MDR < 0: Crowding-In | 0 < MDR < 1: Partial Displacement | MDR = 1: Full Replacement | MDR > 1: Crowding-Out", size(vsmall) color(gs5)) ///
             legend(order(2 "MDR (-M_new / M_old)" 1 "`level'% MC CI") rows(1) region(lcolor(none) fcolor(none)) size(small)) ///
-            `g_common' `gname_opt' `gsave_opt'
+            `g_common' `gname_opt' `gnodraw_opt' `gsave_opt'
         restore
     }
 
@@ -701,7 +704,7 @@ program define ardlflex_plot
 
         graph combine `g_reg1' `g_reg2', cols(1) ///
             title(`"`title'"', size(medsmall) color(black)) ///
-            graphregion(color(white)) `gname_opt' `gsave_opt'
+            graphregion(color(white)) `gname_opt' `gnodraw_opt' `gsave_opt'
         graph drop `g_reg1' `g_reg2'
         restore
     }

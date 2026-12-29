@@ -10,7 +10,8 @@ program define ardlflex_export
         Title(string) ///
         Dec(integer 4) ///
         REPlace ///
-        APPend ]
+        APPend ///
+        LRonly ]
 
     if "`replace'" != "" & "`append'" != "" {
         di as err "options {cmd:replace} and {cmd:append} may not be combined"
@@ -19,7 +20,7 @@ program define ardlflex_export
 
     /* Multi-model side-by-side comparison mode if namelist is provided */
     if "`namelist'" != "" {
-        _ardlflex_export_multi `namelist' using `"`using'"', format(`format') title(`"`title'"') dec(`dec') `replace' `append'
+        _ardlflex_export_multi `namelist' using `"`using'"', format(`format') title(`"`title'"') dec(`dec') `replace' `append' `lronly'
         exit
     }
 
@@ -473,7 +474,7 @@ end
    MULTI-MODEL SIDE-BY-SIDE COMPARISON TABLE EXPORTER (LaTeX / MD / CSV / RTF)
    ============================================================================ */
 program define _ardlflex_export_multi
-    syntax namelist using/ [, Format(string) Title(string) Dec(integer 4) REPlace APPend]
+    syntax namelist using/ [, Format(string) Title(string) Dec(integer 4) REPlace APPend LRonly]
 
     if "`replace'" != "" & "`append'" != "" {
         di as err "options {cmd:replace} and {cmd:append} may not be combined"
@@ -504,8 +505,10 @@ program define _ardlflex_export_multi
     tempname est_orig fh
     capture quietly _estimates hold `est_orig', copy
 
-    /* Collect union of long-run parameter names across all models */
+    /* Collect union of long-run and short-run parameter names across all models */
     local all_lr ""
+    local all_sr ""
+    local has_cons = 0
     local m_idx = 0
     foreach m of local namelist {
         local ++m_idx
@@ -529,8 +532,21 @@ program define _ardlflex_export_multi
             matrix `th_`m_idx'' = e(theta)
             matrix `se_`m_idx'' = e(theta_se)
         }
+        tempname b_`m_idx' V_`m_idx'
+        matrix `b_`m_idx'' = e(b)
+        matrix `V_`m_idx'' = e(V)
+        local bcns : colnames e(b)
+        foreach bn of local bcns {
+            if "`bn'" == "_cons" local has_cons = 1
+            else {
+                local in_s : list bn in all_sr
+                if !`in_s' local all_sr "`all_sr' `bn'"
+            }
+        }
     }
+    if `has_cons' == 1 local all_sr "`all_sr' _cons"
     local all_lr = strtrim("`all_lr'")
+    local all_sr = strtrim("`all_sr'")
     local fmt "%9.`dec'f"
 
     if "`format'" != "docx" {
@@ -549,13 +565,15 @@ program define _ardlflex_export_multi
         file write `fh' "\caption{`title'}" _n
         file write `fh' "\begin{tabular}{`colspec'}" _n
         file write `fh' "\toprule" _n
-        file write `fh' "Long-Run Parameter"
+        file write `fh' "Parameter"
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
             _ardlflex_fmt_mname "`mn'"
             file write `fh' " & (`j') `r(label)'"
         }
         file write `fh' " \\" _n "\midrule" _n
+        local ncols_tex = `nmod' + 1
+        file write `fh' "\multicolumn{`ncols_tex'}{l}{\textit{Panel A: Long-Run Equilibrium \& Error Correction}} \\" _n
 
         /* EC Speed phi */
         file write `fh' "EC Speed ($\phi$)"
@@ -596,7 +614,40 @@ program define _ardlflex_export_multi
             }
             file write `fh' " \\" _n
         }
+        if "`lronly'" == "" {
+            file write `fh' "\midrule" _n
+            file write `fh' "\multicolumn{`ncols_tex'}{l}{\textit{Panel B: Short-Run ARDL Dynamics}} \\" _n
+            foreach v of local all_sr {
+                local v_disp "`v'"
+                if "`v'" == "_cons" local v_disp "Intercept"
+                else local v_disp = subinstr("`v'", "_", "\_", .)
+                file write `fh' "`v_disp'"
+                forvalues j = 1/`nmod' {
+                    local cns : colnames `b_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local c = `b_`j''[1, `pos']
+                        local s = sqrt(`V_`j''[`pos', `pos'])
+                        _ardlflex_exp_stars `c' `s'
+                        file write `fh' " & " `fmt' (`c') "`r(stars)'"
+                    }
+                    else file write `fh' " & --"
+                }
+                file write `fh' " \\" _n " "
+                forvalues j = 1/`nmod' {
+                    local cns : colnames `b_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local s = sqrt(`V_`j''[`pos', `pos'])
+                        file write `fh' " & (" `fmt' (`s') ")"
+                    }
+                    else file write `fh' " & "
+                }
+                file write `fh' " \\" _n
+            }
+        }
         file write `fh' "\midrule" _n
+        file write `fh' "\multicolumn{`ncols_tex'}{l}{\textit{Panel C: Error-Correction \& Model Diagnostics}} \\" _n
         file write `fh' "Observations"
         forvalues j = 1/`nmod' {
             file write `fh' " & " %9.0fc (`m_N_`j'')
@@ -644,14 +695,20 @@ program define _ardlflex_export_multi
         file write `fh' "\paperw11906\paperh16838\margl1440\margr1440\margt1440\margb1440" _n
         file write `fh' "\pard\plain\f0\fs23\b\cf1\keepn\sa120 `title'\b0\par" _n
 
+        local rsub_tot = `c0' + `nmod' * `cw'
+        local rdef_sub "\trowd\trgaph108`rpad_d'\clcbpat3\clbrdrt\brdrs\brdrw8\brdrcf4\clbrdrb\brdrs\brdrw8\brdrcf4\cellx`rsub_tot'"
+
         file write `fh' "`rdef_hdr'" _n
-        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\b Long-Run Parameter\b0\cell"
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\b Parameter\b0\cell"
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
             _ardlflex_fmt_mname "`mn'"
             file write `fh' "\qc\b (`j') `r(label)'\b0\cell"
         }
         file write `fh' "\row" _n
+
+        file write `fh' "`rdef_sub'" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql{\b\i Panel A: Long-Run Equilibrium & Error Correction}\cell\row" _n
 
         /* EC Speed phi + SE */
         file write `fh' "`rdef_c'" _n
@@ -701,8 +758,47 @@ program define _ardlflex_export_multi
             file write `fh' "\row" _n
         }
 
-        /* Diagnostics rows with midrule above and heavy bottom rule on final row */
-        file write `fh' "`rdef_dt'" _n
+        if "`lronly'" == "" {
+            file write `fh' "`rdef_sub'" _n
+            file write `fh' "\pard\intbl\f0\fs20\cf1\ql{\b\i Panel B: Short-Run ARDL Dynamics}\cell\row" _n
+            foreach v of local all_sr {
+                local v_disp "`v'"
+                if "`v'" == "_cons" local v_disp "Intercept"
+                file write `fh' "`rdef_c'" _n
+                file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 `v_disp'\cell"
+                forvalues j = 1/`nmod' {
+                    local cns : colnames `b_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local c = `b_`j''[1, `pos']
+                        local s = sqrt(`V_`j''[`pos', `pos'])
+                        _ardlflex_exp_stars `c' `s'
+                        local c_s = strtrim(string(`c', "`fmt'"))
+                        file write `fh' "\qc `c_s'`r(rtf_stars)'\cell"
+                    }
+                    else file write `fh' "\qc --\cell"
+                }
+                file write `fh' "\row" _n
+                file write `fh' "`rdef_s'" _n
+                file write `fh' "\pard\intbl\f0\fs19\cf2\ql\cell"
+                forvalues j = 1/`nmod' {
+                    local cns : colnames `b_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local s = sqrt(`V_`j''[`pos', `pos'])
+                        local s_s = strtrim(string(`s', "`fmt'"))
+                        file write `fh' "\qc (`s_s')\cell"
+                    }
+                    else file write `fh' "\qc\cell"
+                }
+                file write `fh' "\row" _n
+            }
+        }
+
+        file write `fh' "`rdef_sub'" _n
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql{\b\i Panel C: Error-Correction & Model Diagnostics}\cell\row" _n
+        /* Diagnostics rows with heavy bottom rule on final row */
+        file write `fh' "`rdef_d'" _n
         file write `fh' "\pard\intbl\f0\fs20\cf1\ql Observations\cell"
         forvalues j = 1/`nmod' {
             local v_s = strtrim(string(`m_N_`j'', "%12.0fc"))
@@ -741,8 +837,9 @@ program define _ardlflex_export_multi
     }
     else if "`format'" == "docx" {
         local nlr : word count `all_lr'
+        local nsr : word count `all_sr'
         local ncols = 1 + `nmod'
-        local nrows = 1 + 2 + (2 * `nlr') + 5
+        local nrows = 1 + (1 + 2 + 2 * `nlr') + (cond("`lronly'" == "", 1 + 2 * `nsr', 0)) + (1 + 5)
 
         capture putdocx clear
         putdocx begin, pagesize(A4) font("Times New Roman", 10)
@@ -757,7 +854,7 @@ program define _ardlflex_export_multi
         putdocx table tbl = (`nrows', `ncols'), border(all, nil) width(100%)
 
         local r = 1
-        putdocx table tbl(`r', 1) = ("Long-Run Parameter"), bold
+        putdocx table tbl(`r', 1) = ("Parameter"), bold
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
             _ardlflex_fmt_mname "`mn'"
@@ -766,9 +863,14 @@ program define _ardlflex_export_multi
         }
         putdocx table tbl(`r', .), border(top, single, 14181F, 1.5pt) border(bottom, single, 14181F, 0.75pt)
 
+        /* Panel A banner */
+        local ++r
+        putdocx table tbl(`r', 1) = ("Panel A: Long-Run Equilibrium & Error Correction"), colspan(`ncols') bold italic shading(F4F6F9)
+        putdocx table tbl(`r', 1), border(top, single, B4BCC8, 0.5pt) border(bottom, single, B4BCC8, 0.5pt)
+
         /* EC Speed phi + SE */
         local ++r
-        putdocx table tbl(`r', 1) = ("EC Speed (" + uchar(966) + ")")
+        putdocx table tbl(`r', 1) = ("  EC Speed (" + uchar(966) + ")")
         forvalues j = 1/`nmod' {
             _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
             local c_s = strtrim(string(`m_phi_`j'', "`fmt'"))
@@ -784,7 +886,7 @@ program define _ardlflex_export_multi
 
         foreach v of local all_lr {
             local ++r
-            putdocx table tbl(`r', 1) = ("LR: `v'")
+            putdocx table tbl(`r', 1) = ("  LR: `v'")
             forvalues j = 1/`nmod' {
                 local col = `j' + 1
                 local cns : colnames `th_`j''
@@ -811,15 +913,55 @@ program define _ardlflex_export_multi
             }
         }
 
-        /* Diagnostics rows */
+        /* Panel B: Short-Run ARDL Dynamics */
+        if "`lronly'" == "" {
+            local ++r
+            putdocx table tbl(`r', 1) = ("Panel B: Short-Run ARDL Dynamics"), colspan(`ncols') bold italic shading(F4F6F9)
+            putdocx table tbl(`r', 1), border(top, single, B4BCC8, 0.5pt) border(bottom, single, B4BCC8, 0.5pt)
+            foreach v of local all_sr {
+                local v_disp "`v'"
+                if "`v'" == "_cons" local v_disp "Intercept"
+                local ++r
+                putdocx table tbl(`r', 1) = ("  `v_disp'")
+                forvalues j = 1/`nmod' {
+                    local col = `j' + 1
+                    local cns : colnames `b_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local c = `b_`j''[1, `pos']
+                        local s = sqrt(`V_`j''[`pos', `pos'])
+                        _ardlflex_exp_stars `c' `s'
+                        local c_s = strtrim(string(`c', "`fmt'"))
+                        putdocx table tbl(`r', `col') = ("`c_s'`r(stars)'"), halign(center)
+                    }
+                    else putdocx table tbl(`r', `col') = ("--"), halign(center)
+                }
+                local ++r
+                forvalues j = 1/`nmod' {
+                    local col = `j' + 1
+                    local cns : colnames `b_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local s = sqrt(`V_`j''[`pos', `pos'])
+                        local s_s = strtrim(string(`s', "`fmt'"))
+                        putdocx table tbl(`r', `col') = ("(`s_s')"), halign(center) font("Times New Roman", 9.5, 64748B)
+                    }
+                }
+            }
+        }
+
+        /* Panel C: Diagnostics rows */
         local ++r
-        putdocx table tbl(`r', 1) = ("Observations")
+        putdocx table tbl(`r', 1) = ("Panel C: Error-Correction & Model Diagnostics"), colspan(`ncols') bold italic shading(F4F6F9)
+        putdocx table tbl(`r', 1), border(top, single, B4BCC8, 0.5pt) border(bottom, single, B4BCC8, 0.5pt)
+
+        local ++r
+        putdocx table tbl(`r', 1) = ("  Observations")
         forvalues j = 1/`nmod' {
             local col = `j' + 1
             local v_s = strtrim(string(`m_N_`j'', "%12.0fc"))
             putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
         }
-        putdocx table tbl(`r', .), border(top, single, 14181F, 0.75pt)
 
         local ++r
         putdocx table tbl(`r', 1) = ("R-squared")
@@ -904,6 +1046,27 @@ program define _ardlflex_export_multi
             }
             if "`format'" == "md" file write `fh' " |" _n
             else file write `fh' _n
+        }
+        if "`lronly'" == "" {
+            foreach v of local all_sr {
+                local v_disp "`v'"
+                if "`v'" == "_cons" local v_disp "Intercept"
+                if "`format'" == "md" file write `fh' "| SR: `v_disp'"
+                else file write `fh' "SR_`v_disp'"
+                forvalues j = 1/`nmod' {
+                    local cns : colnames `b_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local c = `b_`j''[1, `pos']
+                        local s = sqrt(`V_`j''[`pos', `pos'])
+                        _ardlflex_exp_stars `c' `s'
+                        file write `fh' "`sep'" `fmt' (`c') "`r(stars)'"
+                    }
+                    else file write `fh' "`sep'--"
+                }
+                if "`format'" == "md" file write `fh' " |" _n
+                else file write `fh' _n
+            }
         }
     }
 
