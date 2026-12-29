@@ -150,7 +150,7 @@ style_editorial_legend(ax, loc="upper left", ncol=2)
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · Lütkepohl (2005) West German macroeconomic quarterly dataset (N = 91).",
-    "Conformal prediction intervals with drift extrapolation · 300 DPI",
+    "Conformal prediction intervals with drift extrapolation",
 )
 fig.savefig(f"{OUT_DIR}/fig_fanchart.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
@@ -214,7 +214,7 @@ style_editorial_legend(ax2, loc="upper left", ncol=2)
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · Historical no-break counterfactual engine (ardlflex.counterfactual).",
-    "Normal draws from N(b, V), R = 300 · 300 DPI",
+    "Normal draws from N(b, V), R = 300",
 )
 fig.savefig(f"{OUT_DIR}/fig_counterfactual.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
@@ -284,7 +284,7 @@ ax2.set_ylim(0, max(lr_vals + 1.96 * lr_ses) * 1.18)
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · Multi-threshold quantile partial-sum ARDL (qdecomp, nq = 4).",
-    "Delta-method standard errors · 300 DPI",
+    "Delta-method standard errors",
 )
 fig.savefig(f"{OUT_DIR}/fig_regimes.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
@@ -340,7 +340,7 @@ style_editorial_legend(ax, loc="lower right")
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · Energy efficiency rebound engine (ardlflex.rebound_effect).",
-    "R(h) = 1 − θ(h) / θ_eng · 300 DPI",
+    "R(h) = 1 − θ(h) / θ_eng",
 )
 fig.savefig(f"{OUT_DIR}/fig_rebound.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
@@ -394,7 +394,7 @@ style_editorial_legend(ax, loc="lower left")
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · Marginal Displacement Ratio engine (ardlflex.displace_effect).",
-    "Negative values indicate fossil energy displacement · 300 DPI",
+    "Negative values indicate fossil energy displacement",
 )
 fig.savefig(f"{OUT_DIR}/fig_displace.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
@@ -459,7 +459,7 @@ style_editorial_legend(ax, loc="upper left")
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · Dynamic Spatial Durbin Panel ARDL with Kelejian–Prucha spatial IVs.",
-    "Unit-clustered VCE · 300 DPI",
+    "Unit-clustered VCE",
 )
 fig.savefig(f"{OUT_DIR}/fig_spatial_spillover.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
@@ -520,7 +520,7 @@ leg.get_frame().set_linewidth(0.85)
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · Lütkepohl (2005) dataset · Significance: *** p<0.01, ** p<0.05, * p<0.10.",
-    "Newey–West HAC vs. Elastic-Net EBIC · 300 DPI",
+    "Newey–West HAC vs. Elastic-Net EBIC",
 )
 fig.savefig(f"{OUT_DIR}/fig_coefplot.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
@@ -576,7 +576,7 @@ style_editorial_legend(ax, loc="lower right")
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · Grunfeld (1958) / Baltagi (2021) corporate panel (N = 10 firms, T = 20 years).",
-    "Unit-clustered DFE benchmark · 300 DPI",
+    "Unit-clustered DFE benchmark",
 )
 fig.savefig(f"{OUT_DIR}/fig_groupplot.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
@@ -631,7 +631,7 @@ style_editorial_legend(ax, loc="center right")
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · 8-state Tapio (2005) decoupling classifier (ardlflex.decouple_effect).",
-    "Positive driver growth baseline = +1.0% · 300 DPI",
+    "Positive driver growth baseline = +1.0%",
 )
 fig.savefig(f"{OUT_DIR}/fig_decouple.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
@@ -686,7 +686,7 @@ style_editorial_legend(ax, loc="upper left", ncol=1)
 add_editorial_footer(
     fig,
     "Source: ardlflex v1.0.0 · Built-in IPCC AR5 RCP2.6–RCP8.5 pathways (van Vuuren et al., 2011).",
-    "Distribution-free conformal prediction bands · 300 DPI",
+    "Distribution-free conformal prediction bands",
 )
 fig.savefig(f"{OUT_DIR}/fig_rcp_extended.png", dpi=300, facecolor=BG_WHITE)
 plt.close(fig)
