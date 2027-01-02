@@ -11,7 +11,9 @@ program define ardlflex_export
         Dec(integer 4) ///
         REPlace ///
         APPend ///
-        LRonly ]
+        LRonly ///
+        SIDEway ///
+        PValue ]
 
     if "`replace'" != "" & "`append'" != "" {
         di as err "options {cmd:replace} and {cmd:append} may not be combined"
@@ -20,7 +22,7 @@ program define ardlflex_export
 
     /* Multi-model side-by-side comparison mode if namelist is provided */
     if "`namelist'" != "" {
-        _ardlflex_export_multi `namelist' using `"`using'"', format(`format') title(`"`title'"') dec(`dec') `replace' `append' `lronly'
+        _ardlflex_export_multi `namelist' using `"`using'"', format(`format') title(`"`title'"') dec(`dec') `replace' `append' `lronly' `sideway' `pvalue'
         exit
     }
 
@@ -474,7 +476,7 @@ end
    MULTI-MODEL SIDE-BY-SIDE COMPARISON TABLE EXPORTER (LaTeX / MD / CSV / RTF)
    ============================================================================ */
 program define _ardlflex_export_multi
-    syntax namelist using/ [, Format(string) Title(string) Dec(integer 4) REPlace APPend LRonly]
+    syntax namelist using/ [, Format(string) Title(string) Dec(integer 4) REPlace APPend LRonly SIDEway PValue]
 
     if "`replace'" != "" & "`append'" != "" {
         di as err "options {cmd:replace} and {cmd:append} may not be combined"
@@ -548,6 +550,10 @@ program define _ardlflex_export_multi
     local all_lr = strtrim("`all_lr'")
     local all_sr = strtrim("`all_sr'")
     local fmt "%9.`dec'f"
+    local is_sw = ("`sideway'" != "")
+    local is_pv = ("`pvalue'" != "")
+    local stat_lbl = cond(`is_pv', "p-val", "Std. Err.")
+    local stat_note = cond(`is_pv', "p-values in parentheses.", "Standard errors in parentheses.")
 
     if "`format'" != "docx" {
         file open `fh' using `"`using'"', write `replace' `append'
@@ -559,7 +565,8 @@ program define _ardlflex_export_multi
     if "`format'" == "tex" {
         local colspec "l"
         forvalues j = 1/`nmod' {
-            local colspec "`colspec'c"
+            if `is_sw' == 1 local colspec "`colspec'cc"
+            else local colspec "`colspec'c"
         }
         file write `fh' "\begin{table}[htbp]\centering" _n
         file write `fh' "\caption{`title'}" _n
@@ -569,24 +576,31 @@ program define _ardlflex_export_multi
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
             _ardlflex_fmt_mname "`mn'"
-            file write `fh' " & (`j') `r(label)'"
+            if `is_sw' == 1 file write `fh' " & (`j') `r(label)' & `stat_lbl'"
+            else file write `fh' " & (`j') `r(label)'"
         }
         file write `fh' " \\" _n "\midrule" _n
-        local ncols_tex = `nmod' + 1
+        local ncols_tex = cond(`is_sw' == 1, 1 + 2 * `nmod', 1 + `nmod')
         file write `fh' "\multicolumn{`ncols_tex'}{l}{\textit{Panel A: Long-Run Equilibrium \& Error Correction}} \\" _n
 
         /* EC Speed phi */
         file write `fh' "EC Speed ($\phi$)"
         forvalues j = 1/`nmod' {
             _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
-            file write `fh' " & " `fmt' (`m_phi_`j'') "`r(stars)'"
+            local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`m_phis_`j'', "`fmt'")))
+            if `is_sw' == 1 file write `fh' " & " `fmt' (`m_phi_`j'') "`r(stars)' & (`st_s')"
+            else file write `fh' " & " `fmt' (`m_phi_`j'') "`r(stars)'"
         }
         file write `fh' " \\" _n
-        file write `fh' " "
-        forvalues j = 1/`nmod' {
-            file write `fh' " & (" `fmt' (`m_phis_`j'') ")"
+        if `is_sw' == 0 {
+            file write `fh' " "
+            forvalues j = 1/`nmod' {
+                _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
+                local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`m_phis_`j'', "`fmt'")))
+                file write `fh' " & (`st_s')"
+            }
+            file write `fh' " \\" _n
         }
-        file write `fh' " \\" _n
 
         foreach v of local all_lr {
             local v_tex = subinstr("`v'", "_", "\_", .)
@@ -598,21 +612,32 @@ program define _ardlflex_export_multi
                     local c = `th_`j''[1, `pos']
                     local s = `se_`j''[1, `pos']
                     _ardlflex_exp_stars `c' `s'
-                    file write `fh' " & " `fmt' (`c') "`r(stars)'"
+                    local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                    if `is_sw' == 1 file write `fh' " & " `fmt' (`c') "`r(stars)' & (`st_s')"
+                    else file write `fh' " & " `fmt' (`c') "`r(stars)'"
                 }
-                else file write `fh' " & --"
-            }
-            file write `fh' " \\" _n " "
-            forvalues j = 1/`nmod' {
-                local cns : colnames `th_`j''
-                local pos : list posof "`v'" in cns
-                if `pos' > 0 {
-                    local s = `se_`j''[1, `pos']
-                    file write `fh' " & (" `fmt' (`s') ")"
+                else {
+                    if `is_sw' == 1 file write `fh' " & -- & "
+                    else file write `fh' " & --"
                 }
-                else file write `fh' " & "
             }
             file write `fh' " \\" _n
+            if `is_sw' == 0 {
+                file write `fh' " "
+                forvalues j = 1/`nmod' {
+                    local cns : colnames `th_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local c = `th_`j''[1, `pos']
+                        local s = `se_`j''[1, `pos']
+                        _ardlflex_exp_stars `c' `s'
+                        local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                        file write `fh' " & (`st_s')"
+                    }
+                    else file write `fh' " & "
+                }
+                file write `fh' " \\" _n
+            }
         }
         if "`lronly'" == "" {
             file write `fh' "\midrule" _n
@@ -629,64 +654,90 @@ program define _ardlflex_export_multi
                         local c = `b_`j''[1, `pos']
                         local s = sqrt(`V_`j''[`pos', `pos'])
                         _ardlflex_exp_stars `c' `s'
-                        file write `fh' " & " `fmt' (`c') "`r(stars)'"
+                        local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                        if `is_sw' == 1 file write `fh' " & " `fmt' (`c') "`r(stars)' & (`st_s')"
+                        else file write `fh' " & " `fmt' (`c') "`r(stars)'"
                     }
-                    else file write `fh' " & --"
-                }
-                file write `fh' " \\" _n " "
-                forvalues j = 1/`nmod' {
-                    local cns : colnames `b_`j''
-                    local pos : list posof "`v'" in cns
-                    if `pos' > 0 {
-                        local s = sqrt(`V_`j''[`pos', `pos'])
-                        file write `fh' " & (" `fmt' (`s') ")"
+                    else {
+                        if `is_sw' == 1 file write `fh' " & -- & "
+                        else file write `fh' " & --"
                     }
-                    else file write `fh' " & "
                 }
                 file write `fh' " \\" _n
+                if `is_sw' == 0 {
+                    file write `fh' " "
+                    forvalues j = 1/`nmod' {
+                        local cns : colnames `b_`j''
+                        local pos : list posof "`v'" in cns
+                        if `pos' > 0 {
+                            local c = `b_`j''[1, `pos']
+                            local s = sqrt(`V_`j''[`pos', `pos'])
+                            _ardlflex_exp_stars `c' `s'
+                            local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                            file write `fh' " & (`st_s')"
+                        }
+                        else file write `fh' " & "
+                    }
+                    file write `fh' " \\" _n
+                }
             }
         }
         file write `fh' "\midrule" _n
         file write `fh' "\multicolumn{`ncols_tex'}{l}{\textit{Panel C: Error-Correction \& Model Diagnostics}} \\" _n
         file write `fh' "Observations"
         forvalues j = 1/`nmod' {
-            file write `fh' " & " %9.0fc (`m_N_`j'')
+            if `is_sw' == 1 file write `fh' " & \multicolumn{2}{c}{" %9.0fc (`m_N_`j'') "}"
+            else file write `fh' " & " %9.0fc (`m_N_`j'')
         }
         file write `fh' " \\" _n "$R^2$"
         forvalues j = 1/`nmod' {
-            file write `fh' " & " %6.4f (`m_r2_`j'')
+            if `is_sw' == 1 file write `fh' " & \multicolumn{2}{c}{" %6.4f (`m_r2_`j'') "}"
+            else file write `fh' " & " %6.4f (`m_r2_`j'')
         }
         file write `fh' " \\" _n "Bounds $F$"
         forvalues j = 1/`nmod' {
-            file write `fh' " & " %7.2f (`m_bf_`j'')
+            if `is_sw' == 1 file write `fh' " & \multicolumn{2}{c}{" %7.2f (`m_bf_`j'') "}"
+            else file write `fh' " & " %7.2f (`m_bf_`j'')
         }
         file write `fh' " \\" _n "\bottomrule" _n "\end{tabular}" _n "\end{table}" _n
     }
     else if "`format'" == "rtf" {
-        local c0 = 3200
+        local c0 = 3000
         local cw = 1800
-        local rpad_c "\trkeep\trqc\trpaddl100\trpaddr100\trpaddt65\trpaddb20\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
-        local rpad_s "\trkeep\trqc\trpaddl100\trpaddr100\trpaddt15\trpaddb65\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
-        local rpad_d "\trkeep\trqc\trpaddl100\trpaddr100\trpaddt55\trpaddb55\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
+        local cw_c = 1350
+        local cw_s = 1050
+        local rpad_c "\trkeep\trqc\trpaddl90\trpaddr90\trpaddt65\trpaddb20\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
+        local rpad_s "\trkeep\trqc\trpaddl90\trpaddr90\trpaddt15\trpaddb65\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
+        local rpad_d "\trkeep\trqc\trpaddl90\trpaddr90\trpaddt55\trpaddb55\trpaddfl3\trpaddfr3\trpaddft3\trpaddfb3"
         local rtop "\clbrdrt\brdrs\brdrw24\brdrcf1"
         local rmid "\clbrdrb\brdrs\brdrw12\brdrcf1"
-        local rmid_t "\clbrdrt\brdrs\brdrw10\brdrcf1"
         local rbot "\clbrdrb\brdrs\brdrw24\brdrcf1"
 
         local rdef_hdr "\trowd\trgaph108`rpad_d'`rtop'`rmid'\cellx`c0'"
         local rdef_c   "\trowd\trgaph108`rpad_c'\cellx`c0'"
         local rdef_s   "\trowd\trgaph108`rpad_s'\cellx`c0'"
-        local rdef_dt  "\trowd\trgaph108`rpad_d'`rmid_t'\cellx`c0'"
         local rdef_d   "\trowd\trgaph108`rpad_d'\cellx`c0'"
         local rdef_db  "\trowd\trgaph108`rpad_d'`rbot'\cellx`c0'"
+        local cx = `c0'
         forvalues j = 1/`nmod' {
-            local cx = `c0' + `j' * `cw'
-            local rdef_hdr "`rdef_hdr'`rtop'`rmid'\cellx`cx'"
-            local rdef_c   "`rdef_c'\cellx`cx'"
-            local rdef_s   "`rdef_s'\cellx`cx'"
-            local rdef_dt  "`rdef_dt'`rmid_t'\cellx`cx'"
-            local rdef_d   "`rdef_d'\cellx`cx'"
-            local rdef_db  "`rdef_db'`rbot'\cellx`cx'"
+            if `is_sw' == 1 {
+                local cx1 = `cx' + `cw_c'
+                local cx2 = `cx1' + `cw_s'
+                local rdef_hdr "`rdef_hdr'`rtop'`rmid'\cellx`cx1'`rtop'`rmid'\cellx`cx2'"
+                local rdef_c   "`rdef_c'\cellx`cx1'\cellx`cx2'"
+                local rdef_s   "`rdef_s'\cellx`cx1'\cellx`cx2'"
+                local rdef_d   "`rdef_d'\cellx`cx1'\cellx`cx2'"
+                local rdef_db  "`rdef_db'`rbot'\cellx`cx1'`rbot'\cellx`cx2'"
+                local cx = `cx2'
+            }
+            else {
+                local cx = `cx' + `cw'
+                local rdef_hdr "`rdef_hdr'`rtop'`rmid'\cellx`cx'"
+                local rdef_c   "`rdef_c'\cellx`cx'"
+                local rdef_s   "`rdef_s'\cellx`cx'"
+                local rdef_d   "`rdef_d'\cellx`cx'"
+                local rdef_db  "`rdef_db'`rbot'\cellx`cx'"
+            }
         }
 
         file write `fh' "{\rtf1\ansi\deff0\nouicompat" _n
@@ -695,41 +746,46 @@ program define _ardlflex_export_multi
         file write `fh' "\paperw11906\paperh16838\margl1440\margr1440\margt1440\margb1440" _n
         file write `fh' "\pard\plain\f0\fs23\b\cf1\keepn\sa120 `title'\b0\par" _n
 
-        local rsub_tot = `c0' + `nmod' * `cw'
-        local rdef_sub "\trowd\trgaph108`rpad_d'\clcbpat3\clbrdrt\brdrs\brdrw8\brdrcf4\clbrdrb\brdrs\brdrw8\brdrcf4\cellx`rsub_tot'"
+        local rdef_sub "\trowd\trgaph108`rpad_d'\clcbpat3\clbrdrt\brdrs\brdrw8\brdrcf4\clbrdrb\brdrs\brdrw8\brdrcf4\cellx`cx'"
 
         file write `fh' "`rdef_hdr'" _n
         file write `fh' "\pard\intbl\f0\fs20\cf1\ql\b Parameter\b0\cell"
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
             _ardlflex_fmt_mname "`mn'"
-            file write `fh' "\qc\b (`j') `r(label)'\b0\cell"
+            if `is_sw' == 1 file write `fh' "\qr\b (`j') `r(label)'\b0\cell\qr\b `stat_lbl'\b0\cell"
+            else file write `fh' "\qc\b (`j') `r(label)'\b0\cell"
         }
         file write `fh' "\row" _n
 
         file write `fh' "`rdef_sub'" _n
         file write `fh' "\pard\intbl\f0\fs20\cf1\ql{\b\i Panel A: Long-Run Equilibrium & Error Correction}\cell\row" _n
 
-        /* EC Speed phi + SE */
+        /* EC Speed phi + stat */
         file write `fh' "`rdef_c'" _n
-        file write `fh' "\pard\intbl\f0\fs20\cf1\ql EC Speed (\u966?)\cell"
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 EC Speed (\u966?)\cell"
         forvalues j = 1/`nmod' {
             _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
             local c_s = strtrim(string(`m_phi_`j'', "`fmt'"))
-            file write `fh' "\qc `c_s'`r(rtf_stars)'\cell"
+            local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`m_phis_`j'', "`fmt'")))
+            if `is_sw' == 1 file write `fh' "\qr `c_s'`r(rtf_stars)'\cell\qr\cf2 (`st_s')\cf1\cell"
+            else file write `fh' "\qc `c_s'`r(rtf_stars)'\cell"
         }
         file write `fh' "\row" _n
-        file write `fh' "`rdef_s'" _n
-        file write `fh' "\pard\intbl\f0\fs19\cf2\ql\cell"
-        forvalues j = 1/`nmod' {
-            local s_s = strtrim(string(`m_phis_`j'', "`fmt'"))
-            file write `fh' "\qc (`s_s')\cell"
+        if `is_sw' == 0 {
+            file write `fh' "`rdef_s'" _n
+            file write `fh' "\pard\intbl\f0\fs19\cf2\ql\cell"
+            forvalues j = 1/`nmod' {
+                _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
+                local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`m_phis_`j'', "`fmt'")))
+                file write `fh' "\qc (`st_s')\cell"
+            }
+            file write `fh' "\row" _n
         }
-        file write `fh' "\row" _n
 
         foreach v of local all_lr {
             file write `fh' "`rdef_c'" _n
-            file write `fh' "\pard\intbl\f0\fs20\cf1\ql LR: `v'\cell"
+            file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 LR: `v'\cell"
             forvalues j = 1/`nmod' {
                 local cns : colnames `th_`j''
                 local pos : list posof "`v'" in cns
@@ -738,24 +794,33 @@ program define _ardlflex_export_multi
                     local s = `se_`j''[1, `pos']
                     _ardlflex_exp_stars `c' `s'
                     local c_s = strtrim(string(`c', "`fmt'"))
-                    file write `fh' "\qc `c_s'`r(rtf_stars)'\cell"
+                    local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                    if `is_sw' == 1 file write `fh' "\qr `c_s'`r(rtf_stars)'\cell\qr\cf2 (`st_s')\cf1\cell"
+                    else file write `fh' "\qc `c_s'`r(rtf_stars)'\cell"
                 }
-                else file write `fh' "\qc --\cell"
+                else {
+                    if `is_sw' == 1 file write `fh' "\qr --\cell\cell"
+                    else file write `fh' "\qc --\cell"
+                }
             }
             file write `fh' "\row" _n
-            file write `fh' "`rdef_s'" _n
-            file write `fh' "\pard\intbl\f0\fs19\cf2\ql\cell"
-            forvalues j = 1/`nmod' {
-                local cns : colnames `th_`j''
-                local pos : list posof "`v'" in cns
-                if `pos' > 0 {
-                    local s = `se_`j''[1, `pos']
-                    local s_s = strtrim(string(`s', "`fmt'"))
-                    file write `fh' "\qc (`s_s')\cell"
+            if `is_sw' == 0 {
+                file write `fh' "`rdef_s'" _n
+                file write `fh' "\pard\intbl\f0\fs19\cf2\ql\cell"
+                forvalues j = 1/`nmod' {
+                    local cns : colnames `th_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local c = `th_`j''[1, `pos']
+                        local s = `se_`j''[1, `pos']
+                        _ardlflex_exp_stars `c' `s'
+                        local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                        file write `fh' "\qc (`st_s')\cell"
+                    }
+                    else file write `fh' "\qc\cell"
                 }
-                else file write `fh' "\qc\cell"
+                file write `fh' "\row" _n
             }
-            file write `fh' "\row" _n
         }
 
         if "`lronly'" == "" {
@@ -774,24 +839,33 @@ program define _ardlflex_export_multi
                         local s = sqrt(`V_`j''[`pos', `pos'])
                         _ardlflex_exp_stars `c' `s'
                         local c_s = strtrim(string(`c', "`fmt'"))
-                        file write `fh' "\qc `c_s'`r(rtf_stars)'\cell"
+                        local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                        if `is_sw' == 1 file write `fh' "\qr `c_s'`r(rtf_stars)'\cell\qr\cf2 (`st_s')\cf1\cell"
+                        else file write `fh' "\qc `c_s'`r(rtf_stars)'\cell"
                     }
-                    else file write `fh' "\qc --\cell"
+                    else {
+                        if `is_sw' == 1 file write `fh' "\qr --\cell\cell"
+                        else file write `fh' "\qc --\cell"
+                    }
                 }
                 file write `fh' "\row" _n
-                file write `fh' "`rdef_s'" _n
-                file write `fh' "\pard\intbl\f0\fs19\cf2\ql\cell"
-                forvalues j = 1/`nmod' {
-                    local cns : colnames `b_`j''
-                    local pos : list posof "`v'" in cns
-                    if `pos' > 0 {
-                        local s = sqrt(`V_`j''[`pos', `pos'])
-                        local s_s = strtrim(string(`s', "`fmt'"))
-                        file write `fh' "\qc (`s_s')\cell"
+                if `is_sw' == 0 {
+                    file write `fh' "`rdef_s'" _n
+                    file write `fh' "\pard\intbl\f0\fs19\cf2\ql\cell"
+                    forvalues j = 1/`nmod' {
+                        local cns : colnames `b_`j''
+                        local pos : list posof "`v'" in cns
+                        if `pos' > 0 {
+                            local c = `b_`j''[1, `pos']
+                            local s = sqrt(`V_`j''[`pos', `pos'])
+                            _ardlflex_exp_stars `c' `s'
+                            local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                            file write `fh' "\qc (`st_s')\cell"
+                        }
+                        else file write `fh' "\qc\cell"
                     }
-                    else file write `fh' "\qc\cell"
+                    file write `fh' "\row" _n
                 }
-                file write `fh' "\row" _n
             }
         }
 
@@ -799,47 +873,53 @@ program define _ardlflex_export_multi
         file write `fh' "\pard\intbl\f0\fs20\cf1\ql{\b\i Panel C: Error-Correction & Model Diagnostics}\cell\row" _n
         /* Diagnostics rows with heavy bottom rule on final row */
         file write `fh' "`rdef_d'" _n
-        file write `fh' "\pard\intbl\f0\fs20\cf1\ql Observations\cell"
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 Observations\cell"
         forvalues j = 1/`nmod' {
             local v_s = strtrim(string(`m_N_`j'', "%12.0fc"))
-            file write `fh' "\qc `v_s'\cell"
+            if `is_sw' == 1 file write `fh' "\qr `v_s'\cell\cell"
+            else file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
         file write `fh' "`rdef_d'" _n
-        file write `fh' "\pard\intbl\f0\fs20\cf1\ql R{\super 2}\cell"
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 R{\super 2}\cell"
         forvalues j = 1/`nmod' {
             local v_s = strtrim(string(`m_r2_`j'', "%6.4f"))
-            file write `fh' "\qc `v_s'\cell"
+            if `is_sw' == 1 file write `fh' "\qr `v_s'\cell\cell"
+            else file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
         file write `fh' "`rdef_d'" _n
-        file write `fh' "\pard\intbl\f0\fs20\cf1\ql Bounds Wald {\i F}\cell"
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 Bounds Wald {\i F}\cell"
         forvalues j = 1/`nmod' {
             local v_s = strtrim(string(`m_bf_`j'', "%8.2f"))
-            file write `fh' "\qc `v_s'\cell"
+            if `is_sw' == 1 file write `fh' "\qr `v_s'\cell\cell"
+            else file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
         file write `fh' "`rdef_d'" _n
-        file write `fh' "\pard\intbl\f0\fs20\cf1\ql Half-Life (periods)\cell"
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 Half-Life (periods)\cell"
         forvalues j = 1/`nmod' {
             local v_s = strtrim(string(`m_hl_`j'', "%8.2f"))
-            file write `fh' "\qc `v_s'\cell"
+            if `is_sw' == 1 file write `fh' "\qr `v_s'\cell\cell"
+            else file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
         file write `fh' "`rdef_db'" _n
-        file write `fh' "\pard\intbl\f0\fs20\cf1\ql Spectral Radius\cell"
+        file write `fh' "\pard\intbl\f0\fs20\cf1\ql\li160 Spectral Radius\cell"
         forvalues j = 1/`nmod' {
             local v_s = strtrim(string(`m_sr_`j'', "%8.4f"))
-            file write `fh' "\qc `v_s'\cell"
+            if `is_sw' == 1 file write `fh' "\qr `v_s'\cell\cell"
+            else file write `fh' "\qc `v_s'\cell"
         }
         file write `fh' "\row" _n
-        file write `fh' "\pard\plain\f0\fs18\cf2\sb100\sa120 {\i Notes:} Standard errors in parentheses. {\super ***}{\i p} < 0.01, {\super **}{\i p} < 0.05, {\super *}{\i p} < 0.10.\par}" _n
+        file write `fh' "\pard\plain\f0\fs18\cf2\sb100\sa120 {\i Notes:} `stat_note' {\super ***}{\i p} < 0.01, {\super **}{\i p} < 0.05, {\super *}{\i p} < 0.10.\par}" _n
     }
     else if "`format'" == "docx" {
         local nlr : word count `all_lr'
         local nsr : word count `all_sr'
-        local ncols = 1 + `nmod'
-        local nrows = 1 + (1 + 2 + 2 * `nlr') + (cond("`lronly'" == "", 1 + 2 * `nsr', 0)) + (1 + 5)
+        local ncols = cond(`is_sw' == 1, 1 + 2 * `nmod', 1 + `nmod')
+        local r_mult = cond(`is_sw' == 1, 1, 2)
+        local nrows = 1 + (1 + `r_mult' * (1 + `nlr')) + (cond("`lronly'" == "", 1 + `r_mult' * `nsr', 0)) + (1 + 5)
 
         capture putdocx clear
         putdocx begin, pagesize(A4) font("Times New Roman", 10)
@@ -858,8 +938,16 @@ program define _ardlflex_export_multi
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
             _ardlflex_fmt_mname "`mn'"
-            local col = `j' + 1
-            putdocx table tbl(`r', `col') = ("(`j') `r(label)'"), bold halign(center)
+            if `is_sw' == 1 {
+                local c1 = 2 * `j'
+                local c2 = 2 * `j' + 1
+                putdocx table tbl(`r', `c1') = ("(`j') `r(label)'"), bold halign(right)
+                putdocx table tbl(`r', `c2') = ("`stat_lbl'"), bold halign(right)
+            }
+            else {
+                local col = `j' + 1
+                putdocx table tbl(`r', `col') = ("(`j') `r(label)'"), bold halign(center)
+            }
         }
         putdocx table tbl(`r', .), border(top, single, 14181F, 1.5pt) border(bottom, single, 14181F, 0.75pt)
 
@@ -868,47 +956,81 @@ program define _ardlflex_export_multi
         putdocx table tbl(`r', 1) = ("Panel A: Long-Run Equilibrium & Error Correction"), colspan(`ncols') bold italic shading(F4F6F9)
         putdocx table tbl(`r', 1), border(top, single, B4BCC8, 0.5pt) border(bottom, single, B4BCC8, 0.5pt)
 
-        /* EC Speed phi + SE */
+        /* EC Speed phi + stat */
         local ++r
         putdocx table tbl(`r', 1) = ("  EC Speed (" + uchar(966) + ")")
         forvalues j = 1/`nmod' {
             _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
             local c_s = strtrim(string(`m_phi_`j'', "`fmt'"))
-            local col = `j' + 1
-            putdocx table tbl(`r', `col') = ("`c_s'`r(stars)'"), halign(center)
+            local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`m_phis_`j'', "`fmt'")))
+            if `is_sw' == 1 {
+                local c1 = 2 * `j'
+                local c2 = 2 * `j' + 1
+                putdocx table tbl(`r', `c1') = ("`c_s'`r(stars)'"), halign(right)
+                putdocx table tbl(`r', `c2') = ("(`st_s')"), halign(right) font("Times New Roman", 9.5, 64748B)
+            }
+            else {
+                local col = `j' + 1
+                putdocx table tbl(`r', `col') = ("`c_s'`r(stars)'"), halign(center)
+            }
         }
-        local ++r
-        forvalues j = 1/`nmod' {
-            local s_s = strtrim(string(`m_phis_`j'', "`fmt'"))
-            local col = `j' + 1
-            putdocx table tbl(`r', `col') = ("(`s_s')"), halign(center) font("Times New Roman", 9.5, 64748B)
+        if `is_sw' == 0 {
+            local ++r
+            forvalues j = 1/`nmod' {
+                _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
+                local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`m_phis_`j'', "`fmt'")))
+                local col = `j' + 1
+                putdocx table tbl(`r', `col') = ("(`st_s')"), halign(center) font("Times New Roman", 9.5, 64748B)
+            }
         }
 
         foreach v of local all_lr {
             local ++r
             putdocx table tbl(`r', 1) = ("  LR: `v'")
             forvalues j = 1/`nmod' {
-                local col = `j' + 1
                 local cns : colnames `th_`j''
                 local pos : list posof "`v'" in cns
-                if `pos' > 0 {
-                    local c = `th_`j''[1, `pos']
-                    local s = `se_`j''[1, `pos']
-                    _ardlflex_exp_stars `c' `s'
-                    local c_s = strtrim(string(`c', "`fmt'"))
-                    putdocx table tbl(`r', `col') = ("`c_s'`r(stars)'"), halign(center)
+                if `is_sw' == 1 {
+                    local c1 = 2 * `j'
+                    local c2 = 2 * `j' + 1
+                    if `pos' > 0 {
+                        local c = `th_`j''[1, `pos']
+                        local s = `se_`j''[1, `pos']
+                        _ardlflex_exp_stars `c' `s'
+                        local c_s = strtrim(string(`c', "`fmt'"))
+                        local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                        putdocx table tbl(`r', `c1') = ("`c_s'`r(stars)'"), halign(right)
+                        putdocx table tbl(`r', `c2') = ("(`st_s')"), halign(right) font("Times New Roman", 9.5, 64748B)
+                    }
+                    else {
+                        putdocx table tbl(`r', `c1') = ("--"), halign(right)
+                    }
                 }
-                else putdocx table tbl(`r', `col') = ("--"), halign(center)
+                else {
+                    local col = `j' + 1
+                    if `pos' > 0 {
+                        local c = `th_`j''[1, `pos']
+                        local s = `se_`j''[1, `pos']
+                        _ardlflex_exp_stars `c' `s'
+                        local c_s = strtrim(string(`c', "`fmt'"))
+                        putdocx table tbl(`r', `col') = ("`c_s'`r(stars)'"), halign(center)
+                    }
+                    else putdocx table tbl(`r', `col') = ("--"), halign(center)
+                }
             }
-            local ++r
-            forvalues j = 1/`nmod' {
-                local col = `j' + 1
-                local cns : colnames `th_`j''
-                local pos : list posof "`v'" in cns
-                if `pos' > 0 {
-                    local s = `se_`j''[1, `pos']
-                    local s_s = strtrim(string(`s', "`fmt'"))
-                    putdocx table tbl(`r', `col') = ("(`s_s')"), halign(center) font("Times New Roman", 9.5, 64748B)
+            if `is_sw' == 0 {
+                local ++r
+                forvalues j = 1/`nmod' {
+                    local col = `j' + 1
+                    local cns : colnames `th_`j''
+                    local pos : list posof "`v'" in cns
+                    if `pos' > 0 {
+                        local c = `th_`j''[1, `pos']
+                        local s = `se_`j''[1, `pos']
+                        _ardlflex_exp_stars `c' `s'
+                        local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                        putdocx table tbl(`r', `col') = ("(`st_s')"), halign(center) font("Times New Roman", 9.5, 64748B)
+                    }
                 }
             }
         }
@@ -924,27 +1046,49 @@ program define _ardlflex_export_multi
                 local ++r
                 putdocx table tbl(`r', 1) = ("  `v_disp'")
                 forvalues j = 1/`nmod' {
-                    local col = `j' + 1
                     local cns : colnames `b_`j''
                     local pos : list posof "`v'" in cns
-                    if `pos' > 0 {
-                        local c = `b_`j''[1, `pos']
-                        local s = sqrt(`V_`j''[`pos', `pos'])
-                        _ardlflex_exp_stars `c' `s'
-                        local c_s = strtrim(string(`c', "`fmt'"))
-                        putdocx table tbl(`r', `col') = ("`c_s'`r(stars)'"), halign(center)
+                    if `is_sw' == 1 {
+                        local c1 = 2 * `j'
+                        local c2 = 2 * `j' + 1
+                        if `pos' > 0 {
+                            local c = `b_`j''[1, `pos']
+                            local s = sqrt(`V_`j''[`pos', `pos'])
+                            _ardlflex_exp_stars `c' `s'
+                            local c_s = strtrim(string(`c', "`fmt'"))
+                            local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                            putdocx table tbl(`r', `c1') = ("`c_s'`r(stars)'"), halign(right)
+                            putdocx table tbl(`r', `c2') = ("(`st_s')"), halign(right) font("Times New Roman", 9.5, 64748B)
+                        }
+                        else {
+                            putdocx table tbl(`r', `c1') = ("--"), halign(right)
+                        }
                     }
-                    else putdocx table tbl(`r', `col') = ("--"), halign(center)
+                    else {
+                        local col = `j' + 1
+                        if `pos' > 0 {
+                            local c = `b_`j''[1, `pos']
+                            local s = sqrt(`V_`j''[`pos', `pos'])
+                            _ardlflex_exp_stars `c' `s'
+                            local c_s = strtrim(string(`c', "`fmt'"))
+                            putdocx table tbl(`r', `col') = ("`c_s'`r(stars)'"), halign(center)
+                        }
+                        else putdocx table tbl(`r', `col') = ("--"), halign(center)
+                    }
                 }
-                local ++r
-                forvalues j = 1/`nmod' {
-                    local col = `j' + 1
-                    local cns : colnames `b_`j''
-                    local pos : list posof "`v'" in cns
-                    if `pos' > 0 {
-                        local s = sqrt(`V_`j''[`pos', `pos'])
-                        local s_s = strtrim(string(`s', "`fmt'"))
-                        putdocx table tbl(`r', `col') = ("(`s_s')"), halign(center) font("Times New Roman", 9.5, 64748B)
+                if `is_sw' == 0 {
+                    local ++r
+                    forvalues j = 1/`nmod' {
+                        local col = `j' + 1
+                        local cns : colnames `b_`j''
+                        local pos : list posof "`v'" in cns
+                        if `pos' > 0 {
+                            local c = `b_`j''[1, `pos']
+                            local s = sqrt(`V_`j''[`pos', `pos'])
+                            _ardlflex_exp_stars `c' `s'
+                            local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                            putdocx table tbl(`r', `col') = ("(`st_s')"), halign(center) font("Times New Roman", 9.5, 64748B)
+                        }
                     }
                 }
             }
@@ -960,7 +1104,8 @@ program define _ardlflex_export_multi
         forvalues j = 1/`nmod' {
             local col = `j' + 1
             local v_s = strtrim(string(`m_N_`j'', "%12.0fc"))
-            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+            if `is_sw' == 1 putdocx table tbl(`r', `col') = ("`v_s'"), colspan(2) halign(center)
+            else putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
         }
 
         local ++r
@@ -968,7 +1113,8 @@ program define _ardlflex_export_multi
         forvalues j = 1/`nmod' {
             local col = `j' + 1
             local v_s = strtrim(string(`m_r2_`j'', "%6.4f"))
-            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+            if `is_sw' == 1 putdocx table tbl(`r', `col') = ("`v_s'"), colspan(2) halign(center)
+            else putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
         }
 
         local ++r
@@ -976,7 +1122,8 @@ program define _ardlflex_export_multi
         forvalues j = 1/`nmod' {
             local col = `j' + 1
             local v_s = strtrim(string(`m_bf_`j'', "%8.2f"))
-            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+            if `is_sw' == 1 putdocx table tbl(`r', `col') = ("`v_s'"), colspan(2) halign(center)
+            else putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
         }
 
         local ++r
@@ -984,7 +1131,8 @@ program define _ardlflex_export_multi
         forvalues j = 1/`nmod' {
             local col = `j' + 1
             local v_s = strtrim(string(`m_hl_`j'', "%8.2f"))
-            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+            if `is_sw' == 1 putdocx table tbl(`r', `col') = ("`v_s'"), colspan(2) halign(center)
+            else putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
         }
 
         local ++r
@@ -992,13 +1140,23 @@ program define _ardlflex_export_multi
         forvalues j = 1/`nmod' {
             local col = `j' + 1
             local v_s = strtrim(string(`m_sr_`j'', "%8.4f"))
-            putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
+            if `is_sw' == 1 putdocx table tbl(`r', `col') = ("`v_s'"), colspan(2) halign(center)
+            else putdocx table tbl(`r', `col') = ("`v_s'"), halign(center)
         }
-        putdocx table tbl(`nrows', .), border(bottom, single, 14181F, 1.5pt)
+        if `is_sw' == 1 {
+            putdocx table tbl(`nrows', 1), border(bottom, single, 14181F, 1.5pt)
+            forvalues j = 1/`nmod' {
+                local col = `j' + 1
+                putdocx table tbl(`nrows', `col'), border(bottom, single, 14181F, 1.5pt)
+            }
+        }
+        else {
+            putdocx table tbl(`nrows', .), border(bottom, single, 14181F, 1.5pt)
+        }
 
         putdocx paragraph, spacing(before, 4)
         putdocx text ("Notes: "), italic font("Times New Roman", 9)
-        putdocx text ("Standard errors in parentheses. *** p < 0.01, ** p < 0.05, * p < 0.10."), font("Times New Roman", 9)
+        putdocx text ("`stat_note' *** p < 0.01, ** p < 0.05, * p < 0.10."), font("Times New Roman", 9)
 
         putdocx save `"`using'"', `replace' `append'
     }
@@ -1010,12 +1168,14 @@ program define _ardlflex_export_multi
         forvalues j = 1/`nmod' {
             local mn : word `j' of `namelist'
             _ardlflex_fmt_mname "`mn'"
-            file write `fh' "`sep'`r(label)'"
+            if `is_sw' == 1 file write `fh' "`sep'`r(label)' (Coef)`sep'`r(label)' (`stat_lbl')"
+            else file write `fh' "`sep'`r(label)'"
         }
         if "`format'" == "md" {
             file write `fh' " |" _n "| :---"
             forvalues j = 1/`nmod' {
-                file write `fh' " | ---: "
+                if `is_sw' == 1 file write `fh' " | ---: | ---: "
+                else file write `fh' " | ---: "
             }
             file write `fh' "|" _n
         }
@@ -1025,7 +1185,9 @@ program define _ardlflex_export_multi
         else file write `fh' "phi"
         forvalues j = 1/`nmod' {
             _ardlflex_exp_stars `m_phi_`j'' `m_phis_`j''
-            file write `fh' "`sep'" `fmt' (`m_phi_`j'') "`r(stars)'"
+            local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`m_phis_`j'', "`fmt'")))
+            if `is_sw' == 1 file write `fh' "`sep'" `fmt' (`m_phi_`j'') "`r(stars)'`sep'(`st_s')"
+            else file write `fh' "`sep'" `fmt' (`m_phi_`j'') "`r(stars)'"
         }
         if "`format'" == "md" file write `fh' " |" _n
         else file write `fh' _n
@@ -1040,9 +1202,14 @@ program define _ardlflex_export_multi
                     local c = `th_`j''[1, `pos']
                     local s = `se_`j''[1, `pos']
                     _ardlflex_exp_stars `c' `s'
-                    file write `fh' "`sep'" `fmt' (`c') "`r(stars)'"
+                    local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                    if `is_sw' == 1 file write `fh' "`sep'" `fmt' (`c') "`r(stars)'`sep'(`st_s')"
+                    else file write `fh' "`sep'" `fmt' (`c') "`r(stars)'"
                 }
-                else file write `fh' "`sep'--"
+                else {
+                    if `is_sw' == 1 file write `fh' "`sep'--`sep'"
+                    else file write `fh' "`sep'--"
+                }
             }
             if "`format'" == "md" file write `fh' " |" _n
             else file write `fh' _n
@@ -1060,9 +1227,14 @@ program define _ardlflex_export_multi
                         local c = `b_`j''[1, `pos']
                         local s = sqrt(`V_`j''[`pos', `pos'])
                         _ardlflex_exp_stars `c' `s'
-                        file write `fh' "`sep'" `fmt' (`c') "`r(stars)'"
+                        local st_s = cond(`is_pv' == 1, strtrim(string(r(pval), "%6.4f")), strtrim(string(`s', "`fmt'")))
+                        if `is_sw' == 1 file write `fh' "`sep'" `fmt' (`c') "`r(stars)'`sep'(`st_s')"
+                        else file write `fh' "`sep'" `fmt' (`c') "`r(stars)'"
                     }
-                    else file write `fh' "`sep'--"
+                    else {
+                        if `is_sw' == 1 file write `fh' "`sep'--`sep'"
+                        else file write `fh' "`sep'--"
+                    }
                 }
                 if "`format'" == "md" file write `fh' " |" _n
                 else file write `fh' _n
